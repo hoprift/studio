@@ -45,7 +45,14 @@ try {
         }
     }
     const click = name => page.getByRole('button',{name}).first().click()
+    async function checkPromptFocus() {
+        await page.locator('.prompt').click({position:{x:6,y:18}})
+        assert(await page.locator('#idea').evaluate(input =>
+            input === document.activeElement && getComputedStyle(input).outlineStyle === 'none' &&
+            getComputedStyle(input.parentElement).outlineStyle === 'solid'))
+    }
     await fit()
+    await checkPromptFocus()
     if (process.env.PREVIEW) {
         await page.setViewportSize({width:1200,height:800})
         await page.waitForTimeout(500)
@@ -63,6 +70,16 @@ try {
     await stats.getByText(/Ocean · collect · Hard/).waitFor()
     await page.reload()
     await page.getByRole('log').getByText(/Ocean · collect · Hard/).waitFor()
+    await checkPromptFocus()
+    for (const [width,height] of [[1920,1080],[1536,720],[1024,768]]) {
+        await page.setViewportSize({width,height})
+        await page.waitForTimeout(250)
+        const panel = await page.locator('.panel').boundingBox()
+        const preview = await page.locator('.play-preview').boundingBox()
+        assert(panel.x < 24 && preview.x + preview.width >= width - 24)
+        assert(panel.height === preview.height && Math.abs(panel.y + panel.height - height) < 24)
+        assert(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight))
+    }
     await page.setViewportSize({width:1366,height:850})
     if (process.env.SESSION_PREVIEW) {
         await page.waitForTimeout(500)
@@ -73,6 +90,12 @@ try {
     await click('Desktop preview')
     await click('Enter fullscreen')
     await click('Exit fullscreen')
+    await page.locator('#idea').fill('Ocean '.repeat(300))
+    await page.locator('#idea').press('Enter')
+    await page.getByRole('log').getByText(/Already set/).waitFor()
+    assert(await page.getByRole('log').evaluate(log =>
+        log.scrollHeight > log.clientHeight && log.scrollHeight - log.clientHeight - log.scrollTop < 2))
+    assert(await page.locator('.prompt').evaluate(box => box.getBoundingClientRect().bottom < innerHeight))
     await click('Dodge spikes')
     await stats.getByText(/Ocean · dodge · Hard/).waitFor()
     await click('History')

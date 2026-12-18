@@ -1,6 +1,6 @@
 .editor-settings {
-    background: white;
-    border: 2px solid var(--ink);
+    background: var(--surface);
+    border: 2px solid var(--line);
     box-shadow: 3px 4px var(--ink);
     border-radius: 18px;
 }
@@ -30,10 +30,10 @@
     align-items: center;
     justify-content: center;
     gap: 7px;
-    background: #fff;
+    background: var(--field);
     color: inherit;
     min-height: 48px;
-    border: 2px solid #dedde2;
+    border: 2px solid var(--line);
     border-radius: 12px;
     font: inherit;
     font-weight: 750;
@@ -66,9 +66,9 @@
 }
 
 .editor-options label:hover span { border-color: var(--purple) }
-.editor-options input:checked + span { background: #e7dcff; border-color: var(--ink) }
+.editor-options input:checked + span { background: var(--selected); border-color: var(--purple) }
 .editor-options input:focus-visible + span, .editor-settings input[type=text]:focus-visible {
-    outline: 3px solid #7342d8;
+    outline: 3px solid var(--purple);
     outline-offset: 3px;
 }
 
@@ -93,8 +93,8 @@
 .editor-options i[data-theme=Forest] { background: linear-gradient(140deg, #afff66, #149874) }
 .editor-actions { display: flex; gap: 12px; margin-top: 24px }
 .editor-actions button {
-    background: white;
-    border: 2px solid var(--ink);
+    background: var(--surface);
+    border: 2px solid var(--line);
     border-radius: 32px;
     padding: 12px clamp(14px, 2vw, 28px);
     font: inherit;
@@ -104,12 +104,13 @@
 }
 
 .editor-actions button[type=submit] {
-    background: var(--yellow);
+    background: var(--purple);
+    color: var(--ink);
     box-shadow: 2px 3px var(--ink);
     flex: 1;
 }
 
-.editor-actions button:hover { background: var(--purple) }
+.editor-actions button:hover { color: var(--ink); background: #c9afff }
 .editor-actions button:active { translate: 1px 2px; box-shadow: none }
 @media (max-width: 440px) {
     .editor-options { gap: 6px; font-size: 14px }

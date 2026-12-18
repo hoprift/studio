@@ -1,22 +1,21 @@
-.version-history { font-size:14px; overflow-wrap:anywhere; min-width:0 }
-.version-history p,.version-history small { color:#625a6b; font-size:13px }
+.version-history { font-size:14px; overflow-wrap:anywhere; min-width:0; display:flex; flex-direction:column; min-height:0 }
+.version-history p,.version-history small { color:var(--muted); font-size:13px }
 .version-history ol {
     list-style:none;
     margin:0;
     padding:0 4px 4px 0;
-    max-height:clamp(240px,45vh,520px);
     overflow:auto;
 }
-.version-history li { padding:14px; border:1px solid #dedbe2; border-radius:16px; background:white }
+.version-history li { padding:14px; border:1px solid var(--line); border-radius:16px; background:var(--field) }
 .version-history li + li { margin-top:10px }
-.version-history li[aria-current] { background:#eee6ff; border-color:var(--ink) }
+.version-history li[aria-current] { background:var(--selected); border-color:var(--purple) }
 .version-history h3 { font-size:17px; margin:10px 0 4px }
 .version-history small { display:block; margin-top:6px }
 .version-meta { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:12px }
 .version-meta b { padding:3px 8px; background:var(--ink); color:white; border-radius:8px }
 .version-meta > :last-child { margin-left:auto }
 .version-meta button,.version-meta strong { padding:6px 10px; font-weight:850; border-radius:20px }
-.version-meta strong { background:#a1efcf }
+.version-meta strong { color:var(--ink); background:#a1efcf }
 .version-meta button { border:1.5px solid; font-size:13px }
-.version-meta button:hover { background:var(--yellow) }
+.version-meta button:hover { color:var(--ink); background:var(--purple) }
 .version-announcement { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }

@@ -1,45 +1,54 @@
-main:has(.session) { width:min(1350px,94%); padding-block:26px 48px }
+#root:has(.session) { display:flex; flex-direction:column; min-height:100dvh }
+main:has(.session) { width:100%; padding:14px 18px 18px; margin:0; flex:1; display:flex; flex-direction:column }
+.session { display:flex; flex-direction:column; flex:1; min-height:0 }
 .project-bar,.copy-game,.tabs,.tabs button,.reply,.suggestions { display:flex; align-items:center }
-.project-bar { gap:14px; margin-bottom:24px }
+.project-bar { gap:14px; margin-bottom:14px }
 .project-bar .back { margin:0 6px 0 0; white-space:nowrap }
-.project-art { border:2px solid; border-radius:11px; flex:none; width:80px; aspect-ratio:2; overflow:hidden }
+.project-art { border:2px solid var(--line); border-radius:11px; flex:none; width:80px; aspect-ratio:2; overflow:hidden }
 .project-bar h1 { font-size:clamp(23px,2.4vw,34px); flex:1 }
-.project-bar small,.conversation small { color:#625a6b }
-.project-bar small::before { content:''; display:inline-block; width:9px; height:9px; border-radius:50%; background:#20a477; margin-right:6px }
-.copy-game { font-weight:850; gap:7px; padding:9px 14px; border:2px solid; border-radius:24px; background:white }
-.copy-game:hover,.suggestions button:hover { background:#e6daff }
-.workspace { display:grid; grid-template-columns:clamp(368px,32vw,420px) minmax(0,1fr); gap:24px; align-items:start }
-.panel { padding:16px; min-width:0 }
-.tabs { padding:4px; background:#f0ebf8; border-radius:28px; gap:2px }
+.project-bar small,.conversation small { color:var(--muted) }
+.project-bar small::before { content:''; display:inline-block; width:9px; height:9px; border-radius:50%; background:#70eab9; margin-right:6px }
+.copy-game { font-weight:850; gap:7px; padding:9px 14px; border:2px solid var(--line); border-radius:24px; background:var(--surface) }
+.copy-game:hover,.suggestions button:hover { background:var(--selected) }
+.workspace { flex:1; display:grid; grid-template-columns:minmax(365px,1fr) minmax(0,2fr); gap:16px }
+.workspace .panel { padding:16px; min-width:0; display:flex; flex-direction:column; min-height:0 }
+.conversation:not([hidden]) { display:flex; flex-direction:column; flex:1; min-height:0 }
+.panel .game-editor { overflow:auto; padding:5px; margin:0 -5px }
+.tabs { padding:4px; background:var(--field); border-radius:28px; gap:2px }
 .tabs button { justify-content:center; gap:6px; flex:1; padding:10px 5px; font-size:14px }
-.tabs [aria-pressed=true] { background:var(--ink); color:white }
-.tabs [aria-pressed=false]:hover { background:#dfd3f9 }
+.tabs [aria-pressed=true] { background:var(--purple); color:var(--ink) }
+.tabs [aria-pressed=false]:hover { background:var(--selected) }
 .panel .editor-settings,.compact { border:none; box-shadow:none; background:none; padding:0; margin:0 }
 .panel .editor-settings { margin-top:20px; gap:16px }
 .panel .editor-options { font-size:14px; gap:5px }
-.log { height:clamp(250px,min(29vw,100dvh - 470px),480px); overflow:auto; overflow-wrap:anywhere; padding:0 6px 12px 0; margin:12px 0; font-size:15px; scrollbar-width:thin }
+.log { flex:1; min-height:0; overflow:auto; overflow-wrap:anywhere; padding:0 6px 12px 0; margin:12px 0; font-size:15px; scrollbar-width:thin }
 .log p { white-space:pre-wrap }
-.log > div > p { width:fit-content; max-width:90%; margin:15px 0 14px auto; padding:12px 16px; background:#e6daff; border-radius:18px 18px 3px 18px }
+.log > div > p { width:fit-content; max-width:90%; margin:15px 0 14px auto; padding:12px 16px; background:var(--selected); border-radius:18px 18px 3px 18px }
 .reply { gap:10px; align-items:start; white-space:pre-wrap }
 .reply div { padding-top:4px; min-width:0 }
 .suggestions { gap:5px; flex-wrap:wrap }
-.suggestions button { font-size:12px; padding:6px 8px; border:1px solid #d5c9e8; border-radius:18px; font-weight:750 }
+.suggestions button { font-size:12px; padding:6px 8px; border:1px solid #625775; border-radius:18px; font-weight:750 }
 .compact .prompt { margin-top:10px; padding:8px }
 .compact button { width:42px; height:42px; padding:0 }
 .conversation small { font-size:12px; display:block; text-align:center; margin-top:10px }
+@media(min-width:901px) {
+    #root:has(.session) { height:max(100dvh,610px) }
+    main:has(.session) { min-height:0 }
+    .workspace { min-height:420px; grid-template-rows:minmax(0,1fr) }
+}
 @media(max-width:900px) {
     .workspace { grid-template-columns:minmax(0,1fr); gap:16px }
     .workspace .play-preview { grid-row:1 }
-    .log { height:195px }
+    .workspace .panel { height:max(480px,75dvh) }
     .project-bar small { display:none }
-    main:has(.session) { max-width:680px; padding-top:18px }
+    main:has(.session) { padding:12px 12px 16px }
 }
 @media(max-width:540px) {
     .project-bar { flex-wrap:wrap; gap:10px; margin-bottom:14px }
     .project-bar h1 { order:3; flex-basis:100% }
     .copy-game { margin-left:auto; padding:6px 10px; font-size:14px }
     .project-art { display:none }
-    .panel { padding:12px }
+    .workspace .panel { padding:12px }
     .tabs svg { display:none }
     .panel .editor-options span:has(i) { flex-direction:column }
 }

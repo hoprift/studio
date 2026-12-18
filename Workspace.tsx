@@ -14,7 +14,9 @@ export function Composer({compact=false,onSend}:{compact?:boolean,onSend:(text:s
         if (text.trim() && onSend(text.trim())) setText('')
     }}>
         {!compact && <h2><label htmlFor="idea">What do you want to build?</label></h2>}
-        <div className="prompt">
+        <div className="prompt" onClick={event => {
+            if (event.target === event.currentTarget) event.currentTarget.querySelector('textarea')?.focus()
+        }}>
             <textarea id="idea" aria-label={compact ? 'Message Studio' : undefined} value={text}
                 rows={2} maxLength={2000} onChange={event => setText(event.target.value)}
                 placeholder={compact ? 'Describe a change…' : 'Describe your game… Try “Collect stars in a forest on easy mode.”'}

@@ -18,6 +18,8 @@ Mit Node 24 `npm ci`, dann `npm run dev`. Studio läuft unter http://127.0.0.1:5
 
 ## Deployment
 
-Das eigenständige Vercel-Projekt hoprift-studio baut mit `npm run build` nach `dist`. Vite verwendet den Basispfad `/studio/`. Die Plattform leitet diesen Pfad einschließlich der Assets an `https://hoprift-studio.vercel.app/studio/` weiter. Direkte Studio-Links auf Vercel öffnen den kanonischen Hoprift-Pfad.
+Bei jedem Push auf `main` in `hoprift/studio` erstellt Vercel automatisch ein Produktionsdeployment für [Hoprift Studio](https://hoprift.ahsmus.com/studio/). Ein zusätzlicher Push ins Plattform-Repo ist dafür nicht nötig.
+
+Das eigenständige Vercel-Projekt hoprift-studio baut mit `npm run build` nach `dist`. Vite verwendet den Basispfad `/studio/`. Die Plattform lädt die Startseite und die Assets über interne Rewrites vom Projekt `hoprift-studio.vercel.app`. Direkte Studio-Links auf Vercel öffnen den kanonischen Hoprift-Pfad.
 
 Der Browser sendet Anfragen an `/api/auth/token` und `/api/me` weiter an Hoprift. Die App braucht keine eigenen Auth-Secrets. Lokal lässt sich das Zusammenspiel über `http://127.0.0.1:5189/studio/` testen, wenn beide Entwicklungsserver laufen.

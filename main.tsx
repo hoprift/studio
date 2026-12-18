@@ -4,17 +4,13 @@ import { platform, watchProfile } from './session'
 import { readProjects, type Profile, type GameConfig, type Project } from './model'
 import './style.css'
 import { Cover } from './Cover'
-import { Editor } from './Editor'
-import { Game } from './Game'
+import { Composer, Workspace } from './Workspace'
+import { applyPrompt } from './prompt'
 
 const home = platform + '/'
-const starters:GameConfig[] = [
-    {title:'Sunset Sprint',theme:'Sunset',mode:'dodge',difficulty:'Normal'},
-    {title:'Ocean Treasure',theme:'Ocean',mode:'collect',difficulty:'Easy'},
-    {title:'Forest Frenzy',theme:'Forest',mode:'dodge',difficulty:'Hard'},
-]
-type View = {page:'library'} | {page:'edit', project?:Project} | {page:'play', id:string}
-const library = {page:'library'} as const
+function sessionId() {
+    return location.hash.match(/^#session\/(.+)$/)?.[1]
+}
 const number = new Intl.NumberFormat('en-US')
 
 function Studio({user}:{user:Profile}) {
@@ -23,18 +19,23 @@ function Studio({user}:{user:Profile}) {
         try { return readProjects(key) } catch { return null }
     })
     const [error,setError] = useState('')
-    const [view,setView] = useState<View>(library)
+    const [id,setId] = useState(sessionId)
+    useEffect(() => {
+        function navigate() { setId(sessionId()) }
+        window.addEventListener('hashchange',navigate)
+        return () => window.removeEventListener('hashchange',navigate)
+    },[])
+    const [editing,setEditing] = useState(false)
     const [query,setQuery] = useState('')
     useEffect(() => {
         function sync(event:StorageEvent) {
             if (event.key && event.key !== key) return
             try { setProjects(readProjects(key)) } catch { setProjects(null) }
-            setView(library)
         }
         window.addEventListener('storage',sync)
         return () => window.removeEventListener('storage',sync)
     },[key])
-    useEffect(() => { window.scrollTo(0,0) },[view])
+    useEffect(() => { window.scrollTo(0,0) },[id])
     if (!projects) return <p role="alert">Couldn’t read your local games. Check browser storage and reload.</p>
     function persist(next:Project[]) {
         try {
@@ -47,36 +48,32 @@ function Studio({user}:{user:Profile}) {
             return false
         }
     }
-    function save(config:GameConfig, previous?:Project) {
-        const project = {...config, id:previous?.id ?? crypto.randomUUID(),updated:Date.now(),
-            runs:previous?.runs ?? 0,best:previous?.best ?? 0}
-        if (persist([project,...projects!.filter(p => p.id !== project.id)])) {
-            setQuery('')
-            setView({page:'play',id:project.id})
-        }
+    function open(id:string, edit=false) {
+        setEditing(edit)
+        location.hash = 'session/' + id
     }
-    const current = view.page === 'play' && projects.find(p => p.id === view.id)
+    function create(config:GameConfig, chat:Project['chat'] = []) {
+        const {title,theme,mode,difficulty} = config
+        const project = {title,theme,mode,difficulty,chat,id:crypto.randomUUID(),updated:Date.now(),runs:0,best:0}
+        if (!persist([project,...projects!])) return false
+        setQuery('')
+        open(project.id)
+        return true
+    }
+    function duplicate(project:Project) {
+        create({...project,title:project.title.slice(0,41)+' (copy)'})
+    }
+    const current = projects.find(p => p.id === id)
     const runs = projects.reduce((sum,p) => sum+p.runs,0)
     const visible = projects.filter(p => p.title.toLowerCase().includes(query.trim().toLowerCase()))
     return <>
         {error && <p role="alert">{error}</p>}
-        {view.page === 'edit' ? <Editor initial={view.project} onCancel={() => setView(library)}
-            onSave={config => save(config,view.project)} /> : current ?
-            <section className="preview">
-                <button className="back" onClick={() => setView(library)}>← My games</button>
-                <div className="row"><h1>{current.title}</h1>
-                    <button className="action" onClick={() => setView({page:'edit',project:current})}>Edit game</button>
-                </div>
-                <p>{current.theme} · {current.difficulty} · Best score {current.best}</p>
-                <Game game={current}
-                    onStart={() => persist(projects.map(p => p.id === current.id ? {...p,runs:p.runs+1} : p))}
-                    onFinish={score => persist(projects.map(p => p.id === current.id ? {...p,best:Math.max(p.best,score)} : p))}/>
-            </section> :
+        {current ? <Workspace key={current.id} project={current} initialEdit={editing}
+            onChange={next => persist([next,...projects.filter(p => p.id !== current.id)])}
+            onDuplicate={() => duplicate(current)}
+            onBack={() => { location.hash = '' }}/> :
             <section className="library">
-                <div className="row">
-                    <h1>My games</h1>
-                    <button className="action primary" onClick={() => setView({page:'edit'})}>＋ New game</button>
-                </div>
+                <h1>My games</h1>
                 <p className="note">Games and playtests are saved in this browser only.</p>
                 <div className="metrics">
                     <div><i className="coin" aria-hidden="true">T</i><div>Tokens<strong>{number.format(user.credits)}</strong></div></div>
@@ -85,24 +82,25 @@ function Studio({user}:{user:Profile}) {
                     <div><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 6 5 5 4-7 4 7 5-5-2 12H5z"/></svg></i>
                         <div>Plan<strong>{user.plan}</strong></div><a href={home+'#pricing'}>View plans ↗</a></div>
                 </div>
+                <Composer onSend={prompt => {
+                    const {config,turn} = applyPrompt(prompt)
+                    return create(config,[turn])
+                }}/>
                 <div className="row">
-                    <h2>{projects.length ? 'Projects ('+projects.length+')' : 'Start with a template'}</h2>
-                    {!!projects.length && <input type="search" placeholder="Search games" aria-label="Search games" value={query} onChange={e => setQuery(e.target.value)}/>}
+                    <h2>Projects ({projects.length})</h2>
+                    <input type="search" placeholder="Search games" aria-label="Search games" value={query} onChange={e => setQuery(e.target.value)}/>
                 </div>
-                {!projects.length && <p className="note">Choose a game to create your own playable copy. Playtesting is free.</p>}
+                {!projects.length && <p className="note">Your games will appear here. Describe your first game above.</p>}
                 <div className="cards">
-                    {!projects.length ? starters.map(s => <button key={s.theme} className="tile" onClick={() => save(s)}>
-                        <div className="art"><Cover {...s}/></div>
-                        <div className="details"><h3>{s.title} <span>＋</span></h3><span>{s.mode} · {s.difficulty}</span></div>
-                    </button>) : visible.map(p => <article className="tile" key={p.id}>
-                        <button className="open" onClick={() => setView({page:'play',id:p.id})}>
+                    {visible.map(p => <article className="tile" key={p.id}>
+                        <button className="open" onClick={() => open(p.id)}>
                             <div className="art"><Cover {...p}/></div>
                             <div className="details"><h3>{p.title}</h3><span>{p.mode} · {p.runs} {p.runs === 1 ? "playtest" : "playtests"}</span></div>
                         </button>
                         <div className="tools">
-                            <button onClick={() => setView({page:'play',id:p.id})}>▶ Play</button>
-                            <button onClick={() => setView({page:'edit',project:p})}>Edit</button>
-                            <button onClick={() => save({...p,title:p.title.slice(0,41)+' (copy)'})}>Duplicate</button>
+                            <button onClick={() => open(p.id)}>▶ Play</button>
+                            <button onClick={() => open(p.id,true)}>Edit</button>
+                            <button onClick={() => duplicate(p)}>Duplicate</button>
                             <button onClick={() => {
                                 if (confirm('Delete “'+p.title+'” and its playtest history?')) persist(projects.filter(item => item.id !== p.id))
                             }}>Delete</button>

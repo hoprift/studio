@@ -5,8 +5,9 @@ Studio ist eine eigenständige React- und TypeScript-App. Das Vercel-Projekt hop
 ## Konzept
 
 - **My games** zeigt den Plan und das Guthaben aus `/api/me`. Tokens entsprechen dem Feld `credits`. Usage zählt Spielstarts der aktuell gespeicherten Projekte. Der Editor verbraucht keine Tokens.
-- **New game** öffnet den Editor. Man wählt Spielmodus, Schwierigkeit und Spielwelt. Die Vorschau zeigt Motiv und Regeln. Wer noch keine Projekte hat, kann auch eine der drei Vorlagen direkt kopieren.
-- **Play** startet eine 30-Sekunden-Runde. Mit Pfeiltasten oder per Touch sammelt man Sterne oder weicht Hindernissen aus. In der Bibliothek kann man Projekte suchen, ändern, kopieren und löschen.
+- **Create game** erstellt aus dem Prompt ein Projekt und öffnet die Session unter `#session/<id>`. Der lokale Prototyp erkennt deutsche und englische Stichwörter für Spielmodus, Schwierigkeit und Spielwelt. Der Chatverlauf wird mit dem Projekt gespeichert. Unter **Settings** lassen sich diese Werte und der Titel manuell bearbeiten.
+- **History** zeigt die letzten 20 Versionen pro Projekt. Eine Wiederherstellung erzeugt eine neue Version und behält Chat und Spielstände bei. **Duplicate** startet ein separates Projekt mit derselben Konfiguration und leerem Verlauf.
+- **Live preview** unterstützt Desktopbreite, Handybreite, Vollbild und Neustart. **Play** startet eine 30-Sekunden-Runde. Mit Pfeiltasten oder per Touch sammelt man Sterne oder weicht Hindernissen aus. In der Bibliothek kann man Projekte suchen, ändern, kopieren und löschen.
 
 Projekte und Rekorde liegen im localStorage des jeweiligen Origins, getrennt nach Profilcode. Beim Löschen der Browserdaten gehen sie verloren. Es gibt noch keine Cloud-Synchronisierung, KI-Generierung, Veröffentlichung oder serverseitige Verbrauchshistorie.
 
@@ -15,6 +16,8 @@ Projekte und Rekorde liegen im localStorage des jeweiligen Origins, getrennt nac
 Mit Node 24 `npm ci`, dann `npm run dev`. Studio läuft unter http://127.0.0.1:5194/. Für die Anmeldung die Hoprift-Plattform auf 127.0.0.1:5189 und die Dienste für Auth und API auf 5190 und 5191 starten. Für den Browsertest muss die Plattform auf Port 5189 laufen. Die API wird simuliert.
 
 `npm run build` prüft die Typen und baut die App. `npm test` startet Vite und prüft die Abläufe mit simulierten Konten in Edge. Mit STUDIO_URL kann der Test auch gegen eine laufende Plattform ausgeführt werden.
+
+Das Social-Media-Bild in `public/og.png` lässt sich mit `node social-card.mjs` aus dem Studio-Icon und dem Spielcover neu rendern. Das Skript verwendet Edge oder den Browser aus `BRAVE_PATH`.
 
 ## Deployment
 

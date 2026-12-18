@@ -14,7 +14,7 @@ try {
     if (process.env.TEST_BUILD) {
         const {resolve,extname,sep} = await import('node:path')
         const {readFile} = await import('node:fs/promises')
-        const types = {'.html':'text/html','.js':'application/javascript','.css':'text/css','.woff2':'font/woff2'}
+        const types = {'.html':'text/html','.js':'application/javascript','.css':'text/css','.woff2':'font/woff2','.svg':'image/svg+xml'}
         await page.route('https://*.ahsmus.com/**',async route => {
             const url = new URL(route.request().url())
             const root = url.hostname === 'studio.hoprift.ahsmus.com' ? 'dist' : '../hoprift/dist'
@@ -51,13 +51,48 @@ try {
         await page.waitForTimeout(500)
         await page.screenshot({path:process.env.PREVIEW})
     }
-    await click(/New game/)
+    await page.getByText('Projects (0)').waitFor()
+    assert.equal(await page.getByText(/New game|Start with a template/).count(),0)
+    await page.locator('#idea').fill('Sterne im Wald sammeln')
+    await click('Create game')
+    await page.getByText(/Preview ready/).waitFor()
+    assert.match(page.url(),/#session\//)
+    await page.locator('#idea').fill('Make it harder in the ocean')
+    await page.locator('#idea').press('Enter')
+    const stats = page.locator('.preview-stats')
+    await stats.getByText(/Ocean · collect · Hard/).waitFor()
+    await page.reload()
+    await page.getByRole('log').getByText(/Ocean · collect · Hard/).waitFor()
+    await page.setViewportSize({width:1366,height:850})
+    if (process.env.SESSION_PREVIEW) {
+        await page.waitForTimeout(500)
+        await page.screenshot({path:process.env.SESSION_PREVIEW,fullPage:true})
+    }
+    await click('Phone preview')
+    assert((await page.locator('canvas').boundingBox()).width <= 390)
+    await click('Desktop preview')
+    await click('Enter fullscreen')
+    await click('Exit fullscreen')
+    await click('Dodge spikes')
+    await stats.getByText(/Ocean · dodge · Hard/).waitFor()
+    await click('History')
+    await click('Restore version 2')
+    await stats.getByText(/Ocean · collect · Hard/).waitFor()
+    await page.getByText('Restored from v2').waitFor()
+    await fit()
+    await page.reload()
+    await page.getByRole('log').getByText('Dodge spikes').waitFor()
+    await stats.getByText(/Ocean · collect · Hard/).waitFor()
+    await fit()
+    await click('Settings')
     await page.getByLabel('Game title').fill('Orbit')
     await page.getByText('Forest',{exact:true}).click()
     await fit()
-    await click('Create game')
+    await click('Save changes')
     await click('Play')
     await page.keyboard.press('ArrowLeft')
+    await click('Restart preview')
+    await page.getByRole('button',{name:'Play',exact:true}).waitFor()
     await fit()
     await click('My games')
     await page.reload()
@@ -77,7 +112,8 @@ try {
     assert.equal(await page.locator('article').count(),1)
     code = 'user2'
     await page.reload()
-    await click(/Sunset Sprint/)
+    await page.locator('#idea').fill('Dodge spikes')
+    await click('Create game')
     await click('My games')
     assert.equal(await page.getByText('Orbit II').count(),0)
     const bridge = page.frame({url:platform + '/account-bridge.html'})
@@ -95,7 +131,7 @@ try {
     await click('My games')
     await click('Delete')
     await page.reload()
-    await page.getByText('Start with a template').waitFor()
+    await page.getByText('Projects (0)').waitFor()
     code = ''
     await page.frame({url:platform + '/account-bridge.html'}).evaluate(() => {
         new BroadcastChannel('hoprift.account').postMessage('sync')

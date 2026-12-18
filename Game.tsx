@@ -38,6 +38,7 @@ function Round({game, onStart, onFinish}: {game: GameConfig, onStart: () => void
         let elapsed = 0, previous = 0, frame = 0, next = 0, score = 0
         let x = 320, target = x, direction = 0
         const items: { x:number, y:number }[] = []
+        let layer = 2
         const sparks: { x:number, y:number, dx:number, dy:number, life:number }[] = []
 
         function move(e: PointerEvent) {
@@ -93,6 +94,7 @@ function Round({game, onStart, onFinish}: {game: GameConfig, onStart: () => void
                 }
             }
 
+            if (layer === 0) return
             for (let i = items.length - 1; i >= 0; i--) {
                 const item = items[i]
                 item.y += speed * dt
@@ -122,6 +124,7 @@ function Round({game, onStart, onFinish}: {game: GameConfig, onStart: () => void
                 oval(-3,-4,3,3,'white')
                 ctx.restore()
             }
+            if (layer === 1) return
             score = Math.max(0, score)
             for (let i = sparks.length - 1; i >= 0; i--) {
                 const s = sparks[i]
@@ -157,8 +160,22 @@ function Round({game, onStart, onFinish}: {game: GameConfig, onStart: () => void
                 finish.current(score)
             } else if (phase === 'playing') frame = requestAnimationFrame(draw)
         }
+        if (phase === 'ready') {
+            items.push({x:112,y:88},{x:494,y:201},{x:222,y:226})
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                draw(0)
+                return
+            }
+            layer = 0
+            draw(0)
+            const objects = window.setTimeout(() => { layer = 1; draw(0) }, 160)
+            const player = window.setTimeout(() => { layer = 2; draw(0) }, 320)
+            return () => {
+                window.clearTimeout(objects)
+                window.clearTimeout(player)
+            }
+        }
         draw(0)
-        if (phase !== 'playing') return
         surface.focus({preventScroll:true})
         surface.addEventListener('keydown', steer)
         surface.addEventListener('keyup', steer)

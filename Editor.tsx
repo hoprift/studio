@@ -1,15 +1,12 @@
 import { useState } from 'react'
-import { Cover } from './Cover'
 import type { GameConfig } from './model'
 import './editor.css'
 
 type Props = {
-    initial?: GameConfig
-    onSave: (config: GameConfig) => void
+    initial: GameConfig
+    onSave: (config: GameConfig) => boolean
     onCancel: () => void
 }
-
-const defaults: GameConfig = { title: '', mode: 'collect', difficulty: 'Normal', theme: 'Sunset' }
 
 function Choices<T extends string>({ label, options, value, onChange }: {
     label: string
@@ -39,15 +36,13 @@ function Choices<T extends string>({ label, options, value, onChange }: {
 }
 
 export function Editor({ initial, onSave, onCancel }: Props) {
-    const [config, setConfig] = useState(initial ?? defaults)
+    const [config, setConfig] = useState(initial)
     const { title, mode, difficulty, theme } = config
 
     return <form className="game-editor" onSubmit={event => {
         event.preventDefault()
-        if (title.trim()) onSave({ title: title.trim(), mode, difficulty, theme })
+        if (title.trim() && onSave({ title: title.trim(), mode, difficulty, theme })) onCancel()
     }}>
-        <h1>{initial ? 'Edit game' : 'New game'}</h1>
-        <div className="editor-layout">
             <div className="editor-settings">
                 <label>Game title
                     <input type="text" required maxLength={48} pattern=".*\S.*"
@@ -61,20 +56,9 @@ export function Editor({ initial, onSave, onCancel }: Props) {
                 <Choices<GameConfig['theme']> label="Theme" value={theme} options={['Sunset', 'Ocean', 'Forest']}
                     onChange={theme => setConfig({ ...config, theme })} />
             </div>
-            <div>
-                <div className="editor-preview">
-                    <div className="editor-cover"><Cover theme={theme} mode={mode} /></div>
-                    <div className="editor-caption">
-                        <small>Cover preview</small>
-                        <h2>{title.trim() || 'Untitled game'}</h2>
-                        <p>{mode === 'collect' ? 'Catch as many stars as you can in 30 seconds.' : 'Dodge falling spikes for 30 seconds. Each hit costs two points.'}</p>
-                    </div>
-                </div>
-                <div className="editor-actions">
-                    <button type="button" onClick={onCancel}>Cancel</button>
-                    <button type="submit">{initial ? 'Save changes' : 'Create game'}</button>
-                </div>
+            <div className="editor-actions">
+                <button type="button" onClick={onCancel}>Cancel</button>
+                <button type="submit">Save changes</button>
             </div>
-        </div>
     </form>
 }

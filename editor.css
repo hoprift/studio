@@ -1,23 +1,4 @@
-.game-editor {
-    max-width: 1120px;
-    margin-inline: auto;
-    color: var(--ink);
-}
-
-.game-editor h1 {
-    margin: 0 0 26px;
-    font: 900 clamp(36px, 4vw, 52px)/1.1 var(--display);
-    letter-spacing: -.06em;
-}
-
-.editor-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    gap: clamp(22px, 3vw, 40px);
-    align-items: start;
-}
-
-.editor-settings, .editor-preview {
+.editor-settings {
     background: white;
     border: 2px solid var(--ink);
     box-shadow: 3px 4px var(--ink);
@@ -110,18 +91,6 @@
 
 .editor-options i[data-theme=Ocean] { background: linear-gradient(140deg, #6df7ff, #3976ff) }
 .editor-options i[data-theme=Forest] { background: linear-gradient(140deg, #afff66, #149874) }
-.editor-preview { overflow: hidden }
-.editor-cover { aspect-ratio: 2; border-bottom: 2px solid var(--ink) }
-.editor-caption { padding: clamp(18px, 2vw, 26px) }
-.editor-caption small { text-transform: uppercase; font-weight: 850; letter-spacing: .1em; font-size: 12px }
-.editor-caption h2 {
-    margin: 8px 0;
-    font: 900 clamp(24px, 2.5vw, 34px)/1.1 var(--display);
-    letter-spacing: -.05em;
-    overflow-wrap: anywhere;
-}
-.editor-caption p { margin: 0; color: #57545d }
-
 .editor-actions { display: flex; gap: 12px; margin-top: 24px }
 .editor-actions button {
     background: white;
@@ -142,9 +111,6 @@
 
 .editor-actions button:hover { background: var(--purple) }
 .editor-actions button:active { translate: 1px 2px; box-shadow: none }
-@media (max-width: 800px) {
-    .editor-layout { grid-template-columns: minmax(0, 1fr) }
-}
 @media (max-width: 440px) {
     .editor-options { gap: 6px; font-size: 14px }
     .editor-options span:has(i) { flex-direction: column; padding: 8px 0; gap: 4px }

@@ -147,4 +147,9 @@ function App() {
         </main>
     </>
 }
-createRoot(document.getElementById('root')!).render(<App/>)
+// Direct Vercel links have no Hoprift session. Keep authentication on the platform origin.
+if (import.meta.env.PROD && location.hostname.endsWith('.vercel.app') && location.hostname !== 'hoprift.vercel.app') {
+    location.replace('https://hoprift.ahsmus.com/studio/')
+} else {
+    createRoot(document.getElementById('root')!).render(<App/>)
+}

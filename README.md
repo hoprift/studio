@@ -1,6 +1,6 @@
 # Hoprift Studio
 
-Studio ist eine eigenständige React- und TypeScript-App. Hoprift bindet sie als eigene Seite unter `/studio/` ein. Der Einstieg „Go to Studio“ liegt im angemeldeten Profil.
+Studio ist eine eigenständige React- und TypeScript-App. Das Vercel-Projekt hoprift-studio liefert sie über die Plattform unter `/studio/` aus. Der Einstieg „Go to Studio“ liegt im angemeldeten Profil.
 
 ## Konzept
 
@@ -16,6 +16,8 @@ Mit Node 24 `npm ci`, dann `npm run dev`. Studio läuft unter http://127.0.0.1:5
 
 `npm run build` prüft die Typen und baut die App. `npm test` startet Vite und prüft die Abläufe mit simulierten Konten in Edge. Mit STUDIO_URL kann der Test auch gegen eine laufende Plattform ausgeführt werden.
 
-## Integration
+## Deployment
 
-`npm run export -- ../hoprift` kopiert die App-Quellen in das Plattform-Repo. Dort `npm run build` ausführen und die aktualisierten Dateien unter `studio/` zusammen committen. Die Plattform baut die Seite mit ihren eigenen React- und Font-Abhängigkeiten. Authentifizierung und API bleiben auf demselben Origin.
+Das eigenständige Vercel-Projekt hoprift-studio baut mit `npm run build` nach `dist`. Vite verwendet den Basispfad `/studio/`. Die Plattform leitet diesen Pfad einschließlich der Assets an `https://hoprift-studio.vercel.app/studio/` weiter. Direkte Studio-Links auf Vercel öffnen den kanonischen Hoprift-Pfad.
+
+Der Browser sendet Anfragen an `/api/auth/token` und `/api/me` weiter an Hoprift. Die App braucht keine eigenen Auth-Secrets. Lokal lässt sich das Zusammenspiel über `http://127.0.0.1:5189/studio/` testen, wenn beide Entwicklungsserver laufen.

@@ -1,0 +1,26 @@
+{
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource/archivo-black": "^5.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4"
+  },
+  "private": true,
+  "scripts": {
+    "build": "tsc -p . && vite build",
+    "dev": "vite",
+    "preview": "vite preview",
+    "export": "node export.mjs",
+    "test": "node test.mjs"
+  },
+  "type": "module",
+  "name": "studio"
+}
+

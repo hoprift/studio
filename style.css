@@ -43,7 +43,25 @@ header .shell { min-height:76px }
 .logo { font:400 30px/1 var(--display); letter-spacing:-.08em; gap:5px }
 .logo svg { width:38px }
 header b { background:var(--ink); color:white; padding:4px 11px; border-radius:9px; font-size:15px }
-.profile { margin-left:auto; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:850 }
+.profile {
+    display:flex; align-items:center; gap:7px; margin-left:auto; min-width:0; max-width:170px;
+    background:var(--ink); color:white; border:2px solid var(--ink); border-radius:999px;
+    min-height:44px; padding:5px 13px; font-size:15px; font-weight:800; line-height:1.2;
+}
+.profile:has(.player-avatar) { padding-left:5px }
+.profile span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.profile:hover { background:var(--purple); color:var(--ink); box-shadow:3px 3px var(--ink) }
+.player-avatar {
+    display:grid; place-items:center; flex:none; width:30px; aspect-ratio:1;
+    background:var(--yellow); border-radius:50%; border:1px solid var(--ink); color:var(--ink)
+}
+.player-avatar[data-color=pink] { --yellow:#ff8baa }
+.player-avatar[data-color=mint] { --yellow:#89f4c4 }
+.player-avatar[data-color=violet] { --yellow:var(--purple) }
+.player-avatar svg { width:64%; height:64%; stroke-linecap:round }
+@media(max-width:380px) {
+    .profile:has(.player-avatar) { padding-inline:3px 7px; gap:4px }
+}
 main { padding-block:clamp(32px,5vw,64px) 80px }
 .row,.tools { justify-content:space-between; flex-wrap:wrap }
 .action,.tile,.metrics { background:var(--surface); border:2px solid var(--line); border-radius:18px; box-shadow:3px 4px var(--shadow) }
@@ -61,10 +79,10 @@ main { padding-block:clamp(32px,5vw,64px) 80px }
 .metrics .coin { background:var(--yellow); border-radius:100%; box-shadow:inset 0 0 0 4px #ffe989,0 2px var(--ink) }
 .metrics > div:last-child i { background:#94efca }
 .metrics svg { width:25px; stroke:currentColor; stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round; fill:none }
-.metrics a,.back,.tools button,.profile { font-weight:850 }
+.metrics a,.back,.tools button { font-weight:850 }
 .metrics a { color:#c8adff; margin-left:auto }
 .back { margin-bottom:20px }
-.metrics a:hover,.back:hover,.tools button:hover,.profile:hover { text-decoration:underline }
+.metrics a:hover,.back:hover,.tools button:hover { text-decoration:underline }
 .cards { gap:24px; margin-top:22px }
 .tile { overflow:hidden }
 button.tile,.open { width:100%; text-align:left; display:block }

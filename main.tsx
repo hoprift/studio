@@ -4,6 +4,7 @@ import { platform, watchProfile } from './session'
 import { readProjects, type Profile, type GameConfig, type Project } from './model'
 import './style.css'
 import { Cover } from './Cover'
+import { PlayerAvatar } from './PlayerAvatar'
 import { Composer, Workspace } from './Workspace'
 import { applyPrompt } from './prompt'
 
@@ -122,7 +123,10 @@ function App() {
                 <path fill="currentColor" d="M10 19C3-1 16-6 21 9l2 7h5l4-10c6-12 17-5 10 13C59 32 49 49 26 49S-7 32 10 19"/>
                 <path stroke="var(--purple)" strokeWidth="4.6" strokeLinecap="round" d="M18 30v5m16-5v5"/>
             </svg>hoprift</a><b>Studio</b>
-            <a className="profile" href={home+'#profile'}>{account ? account.name : 'Profile'} ↗</a>
+            <a className="profile" href={home+'#profile'}>
+                {account && <PlayerAvatar code={account.code}/>}
+                <span>{account ? account.name : 'Profile'}</span>
+            </a>
         </div></header>
         <main className="shell">{account ? <Studio key={account.code} user={account}/> :
             user === 'loading' ? <p>Opening Studio…</p> : user === 'error' ?

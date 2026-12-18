@@ -38,6 +38,9 @@ try {
     code = 'user1'
     await page.reload()
     await page.getByText('1,400').waitFor()
+    const profile = page.getByRole('link',{name:'Alex',exact:true})
+    await profile.locator('.player-avatar svg').waitFor()
+    assert.equal(await profile.getAttribute('href'),platform + '/#profile')
     const fit = async () => {
         for (const width of [1280,768,390,320]) {
             await page.setViewportSize({width,height:800})

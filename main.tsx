@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { profile, readProjects, type Profile, type GameConfig, type Project } from './model'
+import { platform, watchProfile } from './session'
+import { readProjects, type Profile, type GameConfig, type Project } from './model'
 import './style.css'
 import { Cover } from './Cover'
 import { Editor } from './Editor'
 import { Game } from './Game'
 
-const home = import.meta.env.BASE_URL === '/studio/' && import.meta.env.DEV
-    ? 'http://127.0.0.1:5189/' : '/'
+const home = platform + '/'
 const starters:GameConfig[] = [
     {title:'Sunset Sprint',theme:'Sunset',mode:'dodge',difficulty:'Normal'},
     {title:'Ocean Treasure',theme:'Ocean',mode:'collect',difficulty:'Easy'},
@@ -116,21 +116,7 @@ function Studio({user}:{user:Profile}) {
 
 function App() {
     const [user,setUser] = useState<Profile | null | 'loading' | 'error'>('loading')
-    useEffect(() => {
-        let request:AbortController
-        function refresh() {
-            request?.abort()
-            request = new AbortController()
-            const {signal} = request
-            profile(signal).then(value => { if (!signal.aborted) setUser(value) })
-                .catch(() => { if (!signal.aborted) setUser('error') })
-        }
-        refresh()
-        const channel = new BroadcastChannel('hoprift.account')
-        channel.onmessage = () => { setUser('loading'); refresh() }
-        window.addEventListener('focus',refresh)
-        return () => { request.abort(); channel.close(); window.removeEventListener('focus',refresh) }
-    },[])
+    useEffect(() => watchProfile(setUser),[])
     const account = typeof user === 'object' && user
     return <>
         <header><div className="shell">
@@ -147,9 +133,8 @@ function App() {
         </main>
     </>
 }
-// Direct Vercel links have no Hoprift session. Keep authentication on the platform origin.
-if (import.meta.env.PROD && location.hostname.endsWith('.vercel.app') && location.hostname !== 'hoprift.vercel.app') {
-    location.replace('https://hoprift.ahsmus.com/studio/')
+if (import.meta.env.PROD && location.hostname.endsWith('.vercel.app')) {
+    location.replace('https://studio.hoprift.ahsmus.com/')
 } else {
     createRoot(document.getElementById('root')!).render(<App/>)
 }

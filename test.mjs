@@ -11,14 +11,29 @@ try {
     page.setDefaultTimeout(5000)
     const errors = []
     page.on('pageerror', e => errors.push(e))
+    if (process.env.TEST_BUILD) {
+        const {resolve,extname,sep} = await import('node:path')
+        const {readFile} = await import('node:fs/promises')
+        const types = {'.html':'text/html','.js':'application/javascript','.css':'text/css','.woff2':'font/woff2'}
+        await page.route('https://*.ahsmus.com/**',async route => {
+            const url = new URL(route.request().url())
+            const root = url.hostname === 'studio.hoprift.ahsmus.com' ? 'dist' : '../hoprift/dist'
+            const path = resolve(root,url.pathname === '/' ? 'index.html' : url.pathname.slice(1))
+            if (!path.startsWith(resolve(root) + sep) || !types[extname(path)])
+                return route.abort()
+            await route.fulfill({body:await readFile(path),contentType:types[extname(path)]})
+        })
+    }
+    const platform = process.env.STUDIO_URL ? 'https://hoprift.ahsmus.com' : 'http://127.0.0.1:5189'
     let code = ''
     await page.route('**/api/**', route => {
+        assert.equal(new URL(route.request().url()).origin,platform)
         if (!code) return route.fulfill({status:401})
         if (route.request().url().endsWith('/token')) return route.fulfill({json:{token:'test'}})
         assert.equal(route.request().headers().authorization,'Bearer test')
         return route.fulfill({json:{code,name:'Alex',credits:1400,plan:'Creator'}})
     })
-    await page.goto(process.env.STUDIO_URL || 'http://127.0.0.1:5194/studio/')
+    await page.goto(process.env.STUDIO_URL || 'http://127.0.0.1:5194/')
     await page.getByText('Sign in on Hoprift',{exact:false}).waitFor()
     code = 'user1'
     await page.reload()
@@ -65,6 +80,27 @@ try {
     await click(/Sunset Sprint/)
     await click('My games')
     assert.equal(await page.getByText('Orbit II').count(),0)
+    const bridge = page.frame({url:platform + '/account-bridge.html'})
+    assert(bridge)
+    await bridge.evaluate(() => {
+        localStorage.setItem('hoprift.studio.v1.user3',JSON.stringify([{
+            id:'previous',title:'Previous game',mode:'collect',theme:'Ocean',
+            difficulty:'Normal',runs:3,best:12,updated:Date.now()
+        }]))
+    })
+    code = 'user3'
+    await page.reload()
+    await click(/Previous game/)
+    await page.getByText(/Best score 12/).waitFor()
+    await click('My games')
+    await click('Delete')
+    await page.reload()
+    await page.getByText('Start with a template').waitFor()
+    code = ''
+    await page.frame({url:platform + '/account-bridge.html'}).evaluate(() => {
+        new BroadcastChannel('hoprift.account').postMessage('sync')
+    })
+    await page.getByText('Sign in on Hoprift',{exact:false}).waitFor()
     assert.deepEqual(errors,[])
     console.log('Studio passed')
 } finally {

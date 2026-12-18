@@ -1,6 +1,6 @@
 # Hoprift Studio
 
-Studio ist eine eigenständige React- und TypeScript-App. Das Vercel-Projekt hoprift-studio liefert sie über die Plattform unter `/studio/` aus. Der Einstieg „Go to Studio“ liegt im angemeldeten Profil.
+Studio ist eine eigenständige React- und TypeScript-App. Das Vercel-Projekt hoprift-studio liefert sie unter `https://studio.hoprift.ahsmus.com/` aus. Der Einstieg „Go to Studio“ liegt im angemeldeten Profil.
 
 ## Konzept
 
@@ -12,14 +12,13 @@ Projekte und Rekorde liegen im localStorage des jeweiligen Origins, getrennt nac
 
 ## Entwicklung
 
-Mit Node 24 `npm ci`, dann `npm run dev`. Studio läuft unter http://127.0.0.1:5194/studio/. Für die Anmeldung die Hoprift-Plattform auf 127.0.0.1:5189 und die Dienste für Auth und API auf 5190 und 5191 starten. Die Plattform und das separate Studio teilen lokal die Sitzung, verwenden wegen der unterschiedlichen Ports aber getrennte Projektspeicher.
+Mit Node 24 `npm ci`, dann `npm run dev`. Studio läuft unter http://127.0.0.1:5194/. Für die Anmeldung die Hoprift-Plattform auf 127.0.0.1:5189 und die Dienste für Auth und API auf 5190 und 5191 starten. Für den Browsertest muss die Plattform auf Port 5189 laufen. Die API wird simuliert.
 
 `npm run build` prüft die Typen und baut die App. `npm test` startet Vite und prüft die Abläufe mit simulierten Konten in Edge. Mit STUDIO_URL kann der Test auch gegen eine laufende Plattform ausgeführt werden.
 
 ## Deployment
 
-Bei jedem Push auf `main` in `hoprift/studio` erstellt Vercel automatisch ein Produktionsdeployment für [Hoprift Studio](https://hoprift.ahsmus.com/studio/). Ein zusätzlicher Push ins Plattform-Repo ist dafür nicht nötig.
+Bei jedem Push auf `main` in `hoprift/studio` erstellt Vercel automatisch ein Produktionsdeployment für [Hoprift Studio](https://studio.hoprift.ahsmus.com/). Ein zusätzlicher Push ins Plattform-Repo ist dafür nicht nötig.
 
-Das eigenständige Vercel-Projekt hoprift-studio baut mit `npm run build` nach `dist`. Vite verwendet den Basispfad `/studio/`. Die Plattform lädt die Startseite und die Assets über interne Rewrites vom Projekt `hoprift-studio.vercel.app`. Direkte Studio-Links auf Vercel öffnen den kanonischen Hoprift-Pfad.
-
-Der Browser sendet Anfragen an `/api/auth/token` und `/api/me` weiter an Hoprift. Die App braucht keine eigenen Auth-Secrets. Lokal lässt sich das Zusammenspiel über `http://127.0.0.1:5189/studio/` testen, wenn beide Entwicklungsserver laufen.
+Das eigenständige Vercel-Projekt hoprift-studio baut mit `npm run build` nach `dist`.
+Hoprift leitet alte /studio-Links auf die Studio-Subdomain weiter. Die eingebettete Kontoseite auf Hoprift prüft die Sitzung. Sie übergibt Profil und bisherige lokale Projekte an die Studio-Domain. Cookies und Tokens bleiben bei Hoprift. Der Import erfolgt nur, wenn der Projektbestand für dieses Konto auf der neuen Domain noch nicht angelegt wurde.

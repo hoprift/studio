@@ -1,8 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": [
-    { "source": "/studio/assets/:path*", "destination": "/assets/:path*" },
-    { "source": "/studio", "destination": "/index.html" },
-    { "source": "/studio/", "destination": "/index.html" }
+  "headers": [
+    { "source": "/(.*)", "headers": [{ "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" }] }
+  ],
+  "redirects": [
+    { "source": "/studio", "destination": "/", "permanent": false },
+    { "source": "/studio/", "destination": "/", "permanent": false },
+    { "source": "/studio/:path*", "destination": "/", "permanent": false }
   ]
 }

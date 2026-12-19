@@ -1,18 +1,21 @@
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { platform, watchProfile } from './session'
-import { readProjects, type Profile, type GameConfig, type Project } from './model'
+import { readProjects, versionsOf, type Profile, type GameConfig, type Project } from './model'
 import './style.css'
 import { Cover } from './Cover'
-import { PlayerAvatar } from './PlayerAvatar'
-import { Composer, Workspace } from './Workspace'
+import { Header } from './Header'
+import { Composer } from './Composer'
+import { Icon, Workspace, type Tab } from './Workspace'
 import { applyPrompt } from './prompt'
 
 const home = platform + '/'
-function sessionId() {
-    return location.hash.match(/^#session\/(.+)$/)?.[1]
+function route() {
+    const legacy = location.hash.match(/^#session\/([\w-]+)$/)?.[1]
+    if (legacy) history.replaceState(null,'','/project/'+legacy)
+    return {id:location.pathname.match(/^\/project\/([^/]+)\/?$/)?.[1],
+        tab:(history.state?.tab ?? 'Chat') as Tab, thread:String(history.state?.thread ?? '')}
 }
-const number = new Intl.NumberFormat('en-US')
 
 function Studio({user}:{user:Profile}) {
     const key = 'hoprift.studio.v1.' + user.code
@@ -20,13 +23,13 @@ function Studio({user}:{user:Profile}) {
         try { return readProjects(key) } catch { return null }
     })
     const [error,setError] = useState('')
-    const [id,setId] = useState(sessionId)
+    const [{id,tab,thread},setRoute] = useState(route)
+    const [expanded,setExpanded] = useState(false)
     useEffect(() => {
-        function navigate() { setId(sessionId()) }
-        window.addEventListener('hashchange',navigate)
-        return () => window.removeEventListener('hashchange',navigate)
+        function navigate() { setRoute(route()); setExpanded(false) }
+        window.addEventListener('popstate',navigate)
+        return () => window.removeEventListener('popstate',navigate)
     },[])
-    const [editing,setEditing] = useState(false)
     const [query,setQuery] = useState('')
     useEffect(() => {
         function sync(event:StorageEvent) {
@@ -36,7 +39,7 @@ function Studio({user}:{user:Profile}) {
         window.addEventListener('storage',sync)
         return () => window.removeEventListener('storage',sync)
     },[key])
-    useEffect(() => { window.scrollTo(0,0) },[id])
+    useEffect(() => { window.scrollTo(0,0) },[id,tab,thread])
     if (!projects) return <p role="alert">Couldn’t read your local games. Check browser storage and reload.</p>
     function persist(next:Project[]) {
         try {
@@ -49,9 +52,10 @@ function Studio({user}:{user:Profile}) {
             return false
         }
     }
-    function open(id:string, edit=false) {
-        setEditing(edit)
-        location.hash = 'session/' + id
+    function open(id?:string,tab:Tab='Chat',thread='') {
+        history.pushState({tab,thread},'',id ? '/project/'+id : '/')
+        setRoute(route())
+        setExpanded(false)
     }
     function create(config:GameConfig, chat:Project['chat'] = []) {
         const {title,theme,mode,difficulty} = config
@@ -67,49 +71,99 @@ function Studio({user}:{user:Profile}) {
     const current = projects.find(p => p.id === id)
     const runs = projects.reduce((sum,p) => sum+p.runs,0)
     const visible = projects.filter(p => p.title.toLowerCase().includes(query.trim().toLowerCase()))
+    const threads = current ? [{id:'',turns:current.chat ?? []},...current.threads ?? []] : []
+    const selected = threads.find(t=>t.id===thread)?.id ?? ''
+    function update(next:Project) {
+        return persist([next,...projects!.filter(p=>p.id!==next.id)])
+    }
+    function newChat() {
+        if (!current) return
+        const fresh = {id:crypto.randomUUID(),turns:[]}
+        if (update({...current,threads:[fresh,...current.threads ?? []]})) open(id,'Chat',fresh.id)
+    }
     return <>
-        {error && <p role="alert">{error}</p>}
-        {current ? <Workspace key={current.id} project={current} initialEdit={editing}
-            onChange={next => persist([next,...projects.filter(p => p.id !== current.id)])}
-            onDuplicate={() => duplicate(current)}
-            onBack={() => { location.hash = '' }}/> :
-            <section className="library">
-                <h1>My games</h1>
-                <p className="note">Games and playtests are saved in this browser only.</p>
-                <div className="metrics">
-                    <div><i className="coin" aria-hidden="true">T</i><div>Tokens<strong>{number.format(user.credits)}</strong></div></div>
-                    <div><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 19v-5m7 5V5m7 14V9"/></svg></i>
-                        <div>Usage<strong>{number.format(runs)} <small>{runs === 1 ? "playtest" : "playtests"}</small></strong></div></div>
-                    <div><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 6 5 5 4-7 4 7 5-5-2 12H5z"/></svg></i>
-                        <div>Plan<strong>{user.plan}</strong></div><a href={home+'#pricing'}>View plans ↗</a></div>
+        <Header account={user} runs={runs}/>
+        <div className="studio">
+            {expanded && <button className="scrim" aria-label="Close navigation" onClick={()=>setExpanded(false)}/>}
+            <nav className="sidebar" data-expanded={expanded} aria-label="Studio">
+                <button className="toggle" aria-expanded={expanded} aria-label="Toggle navigation" onClick={()=>setExpanded(!expanded)}>☰</button>
+                <button className="new" aria-label="Build a new game" onClick={()=>{open(); requestAnimationFrame(()=>document.getElementById('idea')?.focus())}}>＋ <span>New game</span></button>
+                <div className="lists">
+                    {current && <>
+                        <h3>Chats</h3>
+                        <button aria-label="New chat" onClick={newChat}>＋ <span>New chat</span></button>
+                        {threads.map(t=>{
+                            const name=t.turns[0]?.prompt || (t.id ? 'New conversation' : 'Main chat')
+                            return <button key={t.id} title={name} aria-label={name} aria-current={tab==='Chat' && selected===t.id}
+                                onClick={()=>open(id,'Chat',t.id)}><Icon name="Chat"/><span>{name}</span></button>
+                        })}
+                    </>}
+                    <h3>Projects</h3>
+                    <button aria-label="My games" aria-current={!id && tab==='Chat'} onClick={()=>open()}>▦ <span>My games</span></button>
+                    {projects.map(p=><button key={p.id} title={p.title} aria-label={p.title} aria-current={id===p.id}
+                        onClick={()=>open(p.id,'Chat',id===p.id ? selected : '')}>
+                        <i className="mini"><Cover {...p}/></i><span>{p.title}</span>
+                    </button>)}
                 </div>
-                <Composer onSend={prompt => {
-                    const {config,turn} = applyPrompt(prompt)
-                    return create(config,[turn])
-                }}/>
+                {(['History','Settings'] as const).map(name=><button key={name} aria-label={name} aria-current={tab===name}
+                    onClick={()=>open(current?.id,name,selected)}><Icon name={name}/><span>{name}</span></button>)}
+            </nav>
+            <main>
+            {error && <p role="alert">{error}</p>}
+            {current ? <Workspace key={current.id} project={current} tab={tab} thread={selected}
+                onChange={update} onChat={()=>open(id,'Chat',selected)}
+                onDuplicate={()=>duplicate(current)}
+                onDelete={()=>{
+                    if (confirm('Delete “'+current.title+'” and all its chats and history?') &&
+                        persist(projects.filter(p=>p.id!==id))) open()
+                }}/> :
+            <section className="library">
+                {id && <p role="alert">This project isn’t available in this browser.</p>}
+                {tab==='Settings' ? <>
+                    <h1>Studio settings</h1>
+                    <p className="note">Signed in as {user.name} · {user.plan}</p>
+                    <p><a className="back" href={home+'#profile'}>Manage profile ↗</a></p>
+                    <p>Choose a project to edit its game settings, duplicate it or delete it.</p>
+                    {projects.map(p=><button className="entry" key={p.id} onClick={()=>open(p.id,'Settings')}>{p.title} →</button>)}
+                </> : tab==='History' ? <>
+                    <h1>History</h1>
+                    {!projects.length && <p>Saved versions will appear here when you build your first game.</p>}
+                    {projects.flatMap(p=>versionsOf(p).map(v=>({p,v}))).sort((a,b)=>b.v.saved-a.v.saved).map(({p,v})=>
+                        <button className="entry" key={p.id+':'+v.number} onClick={()=>open(p.id,'History')}>
+                            {p.title} · v{v.number} · {v.label}<small>{new Date(v.saved).toLocaleString()}</small>
+                        </button>)}
+                </> : <>
+                <div className="intro">
+                    <h1>Build a new game</h1>
+                    <Composer onSend={(prompt,images,theme) => {
+                        const {config,turn} = applyPrompt(prompt,undefined,theme)
+                        return create(config,[{...turn,images}])
+                    }}/>
+                </div>
                 <div className="row">
                     <h2>Projects ({projects.length})</h2>
                     <input type="search" placeholder="Search games" aria-label="Search games" value={query} onChange={e => setQuery(e.target.value)}/>
                 </div>
-                {!projects.length && <p className="note">Your games will appear here. Describe your first game above.</p>}
+                {!projects.length && <div className="empty"><i className="loot console"/>Your games will appear here.</div>}
                 <div className="cards">
                     {visible.map(p => <article className="tile" key={p.id}>
-                        <button className="open" onClick={() => open(p.id)}>
+                        <div>
                             <div className="art"><Cover {...p}/></div>
                             <div className="details"><h3>{p.title}</h3><span>{p.mode} · {p.runs} {p.runs === 1 ? "playtest" : "playtests"}</span></div>
-                        </button>
+                        </div>
                         <div className="tools">
-                            <button onClick={() => open(p.id)}>▶ Play</button>
-                            <button onClick={() => open(p.id,true)}>Edit</button>
-                            <button onClick={() => duplicate(p)}>Duplicate</button>
-                            <button onClick={() => {
-                                if (confirm('Delete “'+p.title+'” and its playtest history?')) persist(projects.filter(item => item.id !== p.id))
-                            }}>Delete</button>
+                            <button onClick={() => open(p.id,"Play")}>▶ Play</button>
+                            <button onClick={() => open(p.id)}>Edit</button>
+
                         </div>
                     </article>)}
                 </div>
                 {!!projects.length && !visible.length && <p>No matching games. <button className="back" onClick={() => setQuery('')}>Clear search</button></p>}
+                <p className="note">Projects, chats and playtests are saved in this browser only.</p>
+                </>}
             </section>}
+            </main>
+        </div>
     </>
 }
 
@@ -117,26 +171,17 @@ function App() {
     const [user,setUser] = useState<Profile | null | 'loading' | 'error'>('loading')
     useEffect(() => watchProfile(setUser),[])
     const account = typeof user === 'object' && user
+    if (account) return <Studio key={account.code} user={account}/>
     return <>
-        <header><div className="shell">
-            <a className="logo" href={home}><svg viewBox="0 0 52 50" aria-hidden="true">
-                <path fill="currentColor" d="M10 19C3-1 16-6 21 9l2 7h5l4-10c6-12 17-5 10 13C59 32 49 49 26 49S-7 32 10 19"/>
-                <path stroke="var(--purple)" strokeWidth="4.6" strokeLinecap="round" d="M18 30v5m16-5v5"/>
-            </svg>hoprift</a><b>Studio</b>
-            <a className="profile" href={home+'#profile'}>
-                {account && <PlayerAvatar code={account.code}/>}
-                <span>{account ? account.name : 'Profile'}</span>
-            </a>
-        </div></header>
-        <main className="shell">{account ? <Studio key={account.code} user={account}/> :
-            user === 'loading' ? <p>Opening Studio…</p> : user === 'error' ?
+        <Header/>
+        <main className="shell">{user === 'loading' ? <p>Opening Studio…</p> : user === 'error' ?
             <p>Couldn’t load your account. <button className="back" onClick={() => location.reload()}>Retry</button></p> :
             <><h1>Your game studio</h1><p>Sign in to create and play your own games.</p><a className="action primary" href={home+'#profile'}>Sign in on Hoprift ↗</a></>}
         </main>
     </>
 }
 if (import.meta.env.PROD && location.hostname.endsWith('.vercel.app')) {
-    location.replace('https://studio.hoprift.ahsmus.com/')
+    location.replace('https://studio.hoprift.ahsmus.com'+location.pathname+location.search+location.hash)
 } else {
     createRoot(document.getElementById('root')!).render(<App/>)
 }

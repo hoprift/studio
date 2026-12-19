@@ -19,12 +19,12 @@ function splitTitle(text:string) {
     return {instructions, title}
 }
 
-export function applyPrompt(prompt:string, previous?:GameConfig) {
+export function applyPrompt(prompt:string, previous?:GameConfig, reference?:GameConfig["theme"]) {
     const {instructions,title} = splitTitle(prompt.trim().replace(/\s+/g,' '))
     const text = instructions.toLowerCase()
     const theme = /\b(?:ocean|sea|ozean|meer|wasser|water|underwater|unterwasser|beach|strand|insel|island)\w*/.test(text) ? 'Ocean'
         : /\b(?:wald|wälder|forest|woods|woodland|jungle|dschungel)\w*/.test(text) ? 'Forest'
-        : /\b(?:sunset|dusk|sonnenuntergang|abendrot)\b/.test(text) ? 'Sunset' : undefined
+        : /\b(?:sunset|dusk|sonnenuntergang|abendrot)\b/.test(text) ? 'Sunset' : reference
     const mode = /\b(?:dodg|avoid|ausweich|weich|hindernis|spike|obstacle)\w*/.test(text) ? 'dodge'
         : /\b(?:collect|catch|sammel|samml|einsamm|fang|fäng|pick up)\w*/.test(text) ? 'collect' : undefined
     const difficulty = /\b(?:hard(?:er|est)?|difficult|challenging|schwer\w*|schwierig(?!keit)\w*|schnell\w*|fast(?:er|est)?)\b/.test(text) ? 'Hard'

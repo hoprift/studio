@@ -4,10 +4,10 @@ Studio ist eine eigenständige React- und TypeScript-App. Das Vercel-Projekt hop
 
 ## Konzept
 
-- **My games** zeigt den Plan und das Guthaben aus `/api/me`. Tokens entsprechen dem Feld `credits`. Usage zählt Spielstarts der aktuell gespeicherten Projekte. Der Editor verbraucht keine Tokens.
-- **Create game** erstellt aus dem Prompt ein Projekt und öffnet die Session unter `#session/<id>`. Der lokale Prototyp erkennt deutsche und englische Stichwörter für Spielmodus, Schwierigkeit und Spielwelt. Der Chatverlauf wird mit dem Projekt gespeichert. Unter **Settings** lassen sich diese Werte und der Titel manuell bearbeiten.
+- **Der Token-Button** zeigt beim Überfahren den Plan und das Guthaben aus `/api/me`. Tokens entsprechen dem Feld `credits`. Usage zählt Spielstarts der aktuell gespeicherten Projekte. Der Editor verbraucht keine Tokens.
+- **Create game** erstellt aus dem Prompt ein Projekt und öffnet den Chat unter `/project/<id>`. Der lokale Prototyp erkennt deutsche und englische Stichwörter für Spielmodus, Schwierigkeit und Spielwelt. Über die Sidebar lassen sich mehrere Chats pro Projekt anlegen. Alle bearbeiten dieselbe Spielkonfiguration. Bis zu drei Bilder pro Nachricht werden lokal verkleinert und als Farbreferenz für die Spielwelt verwendet. Eine explizite Textangabe hat Vorrang. Unter **Settings** lassen sich diese Werte und der Titel manuell bearbeiten.
 - **History** zeigt die letzten 20 Versionen pro Projekt. Eine Wiederherstellung erzeugt eine neue Version und behält Chat und Spielstände bei. **Duplicate** startet ein separates Projekt mit derselben Konfiguration und leerem Verlauf.
-- **Live preview** unterstützt Desktopbreite, Handybreite, Vollbild und Neustart. **Play** startet eine 30-Sekunden-Runde. Mit Pfeiltasten oder per Touch sammelt man Sterne oder weicht Hindernissen aus. In der Bibliothek kann man Projekte suchen, ändern, kopieren und löschen.
+- **Live preview** unterstützt Desktopbreite, Handybreite, Vollbild und Neustart. **Play** startet eine 30-Sekunden-Runde. Mit Pfeiltasten oder per Touch sammelt man Sterne oder weicht Hindernissen aus. In der Bibliothek öffnet **Edit** den Projektchat. Kopieren und Löschen stehen unter **Settings** zur Verfügung.
 
 Projekte und Rekorde liegen im localStorage des jeweiligen Origins, getrennt nach Profilcode. Beim Löschen der Browserdaten gehen sie verloren. Es gibt noch keine Cloud-Synchronisierung, KI-Generierung, Veröffentlichung oder serverseitige Verbrauchshistorie.
 

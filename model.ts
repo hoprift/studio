@@ -5,9 +5,12 @@ export type GameConfig = {
     theme: 'Sunset' | 'Ocean' | 'Forest'
 }
 type Version = { number:number, saved:number, label:string, config:GameConfig }
+export type Turn = { prompt:string, reply:string, images?:string[] }
+export type Thread = { id:string, turns:Turn[] }
 export type Project = GameConfig & {
     versions?: Version[]
-    chat?: { prompt:string, reply:string }[]
+    chat?: Turn[]
+    threads?: Thread[]
     id: string
     updated: number
     runs: number
@@ -47,13 +50,20 @@ function validConfig(config:GameConfig) {
         ['Easy','Normal','Hard'].includes(config.difficulty) && ['Sunset','Ocean','Forest'].includes(config.theme)
 }
 
+function validChat(chat:Turn[]) {
+    return Array.isArray(chat) && chat.every(turn => typeof turn?.prompt === 'string' &&
+        typeof turn.reply === 'string' && (turn.images === undefined || (Array.isArray(turn.images) &&
+        turn.images.every(src => typeof src === 'string' && src.startsWith('data:image/')))))
+}
+
 export function parseProjects(raw:string):Project[] {
     const list = JSON.parse(raw)
     if (!Array.isArray(list) || !list.every(p => validConfig(p) &&
         typeof p.id === 'string' && Number.isFinite(p.updated) && Number.isFinite(p.runs) &&
         Number.isFinite(p.best) &&
-        (p.chat === undefined || (Array.isArray(p.chat) && p.chat.every((turn:NonNullable<Project['chat']>[number]) =>
-            typeof turn?.prompt === 'string' && typeof turn.reply === 'string'))) &&
+        (p.chat === undefined || validChat(p.chat)) &&
+        (p.threads === undefined || (Array.isArray(p.threads) && p.threads.every((thread:Thread) =>
+            typeof thread?.id === 'string' && validChat(thread.turns)))) &&
         (p.versions === undefined || (Array.isArray(p.versions) && p.versions.every((v:Version) =>
             Number.isSafeInteger(v?.number) && Number.isFinite(v.saved) &&
             typeof v.label === 'string' && validConfig(v.config))))))

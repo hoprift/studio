@@ -3,6 +3,7 @@
   "headers": [
     { "source": "/(.*)", "headers": [{ "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" }] }
   ],
+  "rewrites": [{ "source": "/project/:id", "destination": "/index.html" }],
   "redirects": [
     { "source": "/studio", "destination": "/", "permanent": false },
     { "source": "/studio/", "destination": "/", "permanent": false },

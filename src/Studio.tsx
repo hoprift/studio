@@ -5,6 +5,7 @@ import { platform } from './lib/session'
 import { revise, versionsOf, type Profile, type GameConfig, type Project } from './lib/model'
 import { Cover } from './components/Cover'
 import { Header } from './components/Header'
+import { StudioSkeleton } from './components/StudioSkeleton'
 import { Composer } from './components/Composer'
 import { Icon, Workspace, type Tab } from './components/Workspace'
 import { applyPrompt } from './lib/prompt'
@@ -54,7 +55,7 @@ export function Studio({user}:{user:Profile}) {
         }
     },[store])
     useEffect(()=>{window.scrollTo(0,0)},[id,tab,thread])
-    if (!projects) return error ? <p role="alert">{error} <button onClick={()=>location.reload()}>Retry</button></p> : <p>Loading games…</p>
+    if (!projects) return error ? <p role="alert">{error} <button onClick={()=>location.reload()}>Retry</button></p> : <StudioSkeleton/>
     async function write(task:()=>Promise<void>) {
         if (saving.current) {
             setError('Still saving. Please repeat your last change.')

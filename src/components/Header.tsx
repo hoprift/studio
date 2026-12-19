@@ -4,7 +4,7 @@ import { platform } from '../lib/session'
 
 const home = platform+'/'
 const number = new Intl.NumberFormat('en-US')
-export function Header({account,runs=0,children}:{account?:Profile,runs?:number,children?:React.ReactNode}) {
+export function Header({account,runs=0,children,loading}:{account?:Profile,runs?:number,children?:React.ReactNode,loading?:boolean}) {
     const art = account?.plan.toLowerCase()==='studio' ? 'crown' : account?.plan.toLowerCase()==='creator' ? 'rocket' : 'console'
     return <header><div className="shell">
             <a className="logo" href={home}><svg viewBox="0 0 52 50" aria-hidden="true">
@@ -22,9 +22,10 @@ export function Header({account,runs=0,children}:{account?:Profile,runs?:number,
                     <small>View plans ↗</small>
                 </span>
             </a>}
+            {loading ? <div className="account-skeleton" aria-hidden="true"><i/><i/></div> :
             <a className="profile" aria-label={account?.name ?? 'Profile'} href={home+'#profile'}>
                 {account && <PlayerAvatar code={account.code}/>}
                 <span>{account ? account.name : 'Profile'}</span>
-            </a>
+            </a>}
         </div></header>
 }

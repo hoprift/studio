@@ -33,7 +33,12 @@ try {
         })
     }
     const platform = site ? 'https://hoprift.ahsmus.com' : 'http://127.0.0.1:5189'
-    await page.route(platform+'/account-bridge.html',route=>route.fulfill({contentType:'text/html',body:localBridge}))
+    let releaseBridge!: () => void
+    const bridgeReady = new Promise<void>(resolve => { releaseBridge = resolve })
+    await page.route(platform+'/account-bridge.html',async route=>{
+        await bridgeReady
+        await route.fulfill({contentType:'text/html',body:localBridge})
+    })
     let code = ''
     await page.route('**/api/**', route => {
         assert.equal(new URL(route.request().url()).origin,platform)
@@ -42,8 +47,18 @@ try {
         assert.equal(route.request().headers().authorization,'Bearer test')
         return route.fulfill({json:{code,name:'Alex',credits:1400,plan:'Creator'}})
     })
-    await page.goto(site || 'http://127.0.0.1:5194/')
+    await page.goto(site || 'http://127.0.0.1:5194/',{waitUntil:'domcontentloaded'})
+    const skeleton = page.getByRole('status',{name:'Loading Studio'})
+    await skeleton.waitFor()
+    for (const width of [320,1280]) {
+        await page.setViewportSize({width,height:800})
+        await skeleton.locator('.prompt').waitFor()
+        assert.equal(await skeleton.locator('.tile').count(),3)
+        assert(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth))
+    }
+    releaseBridge()
     await page.getByText('Sign in on Hoprift',{exact:false}).waitFor()
+    assert.equal(await skeleton.count(),0)
     code = 'user1'
     await page.reload()
     await page.locator('.balance').waitFor()

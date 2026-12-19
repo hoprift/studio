@@ -1,0 +1,45 @@
+.account-skeleton { display:flex; gap:10px }
+.account-skeleton i { width:82px; height:42px; border-radius:24px; background:#16151938 }
+.account-skeleton i:last-child { width:120px }
+.skeleton { pointer-events:none; height:calc(100dvh - var(--bar)); overflow:clip }
+.skeleton i { display:block; height:14px; border-radius:8px; background:#393549 }
+.skeleton .new-game,.skeleton .toggle { height:42px; flex:none; border-radius:11px; background:#483966 }
+.skeleton .lists { padding:38px 12px 0; overflow:hidden }
+.skeleton .lists div { display:flex; gap:11px; height:42px; align-items:center }
+.skeleton .mini { height:22px }
+.skeleton .settings { margin:14px 12px; width:50% }
+.skeleton .library,.skeleton .session { animation:none }
+.skeleton .intro > i { margin:0 auto 30px; width:min(80%,9em); font-size:clamp(32px,4vw,52px); height:1.12em }
+.skeleton .prompt { display:grid; gap:74px; border-color:var(--line) }
+.skeleton .prompt > i { width:64%; margin:10px 5px 0; height:16px }
+.skeleton .row i { width:min(40%,160px); height:26px }
+.skeleton .row i + i { width:min(100%,240px); height:47px; border-radius:26px; background:#292634 }
+.skeleton .prompt .row i { width:min(45%,140px); height:43px; border-radius:24px }
+.skeleton .prompt .row i:last-child { background:#534176 }
+.skeleton .art { height:auto; border:0; border-radius:0; background:#302c3f }
+.skeleton .details i { width:68%; height:20px }
+.skeleton .details i + i { width:45%; margin-top:12px; height:14px }
+.skeleton .tools i { flex:1; height:38px; border-radius:20px }
+.skeleton .workspace { --panel-width:min(400px,42%); gap:0 }
+.skeleton .panel i { width:70%; margin-bottom:16px }
+.skeleton .panel i + i { width:48% }
+.skeleton .panel i:last-child { width:100%; height:110px; margin:auto 0 0; border-radius:16px }
+.skeleton .preview-placeholder { height:100%; min-height:40dvh; border-radius:20px; background:var(--surface) }
+@media(max-width:1100px) {
+    .skeleton .lists { padding:0 }
+    .skeleton .lists div { justify-content:center }
+    .skeleton .mini + i { display:none }
+    .skeleton .settings { margin-inline:auto }
+}
+@media(max-width:700px) {
+    .account-skeleton i { width:58px; height:34px }
+    .account-skeleton i:last-child { width:34px }
+}
+@media(max-width:440px) {
+    .skeleton .prompt { gap:64px }
+    .skeleton .prompt .row i { height:38px }
+}
+@media(prefers-reduced-motion:no-preference) {
+    .skeleton i,.account-skeleton i { animation:skeleton-pulse 1.4s ease-in-out infinite alternate }
+    @keyframes skeleton-pulse { from { opacity:.48 } to { opacity:1 } }
+}

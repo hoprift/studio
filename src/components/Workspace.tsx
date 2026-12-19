@@ -15,6 +15,7 @@ type Props = {
     project:Project
     tab:Tab
     thread:string
+    onCreated:(id:string)=>void
     onChat:()=>void
     onDuplicate:()=>void
     onDelete:()=>void
@@ -22,7 +23,6 @@ type Props = {
 }
 
 const icons = {
-    Chat:'M21 13a5 5 0 0 1-5 5H9l-6 4V8a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5z M8 9h8 M8 13h5',
     Settings:'M3 7h3m5 0h10M3 17h10m5 0h3M11 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0M18 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0',
     History:'M3 4v6h6M3 10a9 9 0 1 1 2 8M12 7v5l4 2',
 }
@@ -35,9 +35,9 @@ export function Icon({name}:{name:keyof typeof icons}) {
     </svg>
 }
 
-export function Workspace({store,project:p,tab,thread,onChat,onChange,onDuplicate,onDelete}:Props) {
+export function Workspace({store,project:p,tab,thread,onChat,onCreated,onChange,onDuplicate,onDelete}:Props) {
     const active = p.threads?.find(t=>t.id===thread)
-    const chat = active?.turns ?? p.chat ?? []
+    const chat = thread==='new' ? [] : active?.turns ?? p.chat ?? []
     const log = useRef<HTMLDivElement>(null)
     const workspace = useRef<HTMLDivElement>(null)
     const drag = useRef<{x:number,width:number} | null>(null)
@@ -59,7 +59,7 @@ export function Workspace({store,project:p,tab,thread,onChat,onChange,onDuplicat
         document.title = p.title + ' · Hoprift Studio'
         return () => { document.title = 'Studio · Hoprift' }
     },[p.title])
-    function send(prompt:string,images?:string[],theme?:Project['theme']) {
+    async function send(prompt:string,images?:string[],theme?:Project['theme']) {
         const {config,turn} = applyPrompt(prompt,p,theme)
         const island=isIsland(p.definition)
         let lighting:{extra?:boolean,prompt:string}|undefined
@@ -79,6 +79,12 @@ export function Workspace({store,project:p,tab,thread,onChat,onChange,onDuplicat
         }
         const next = revise(p,config,prompt)
         const turns = [...chat,{...turn,images}]
+        if(thread==='new') {
+            const fresh={id:crypto.randomUUID(),name:'New conversation',turns}
+            const saved=await onChange({...next,threads:[fresh,...p.threads ?? []]},undefined,lighting)
+            if(saved) onCreated(fresh.id)
+            return saved
+        }
         return onChange(active ? {...next,threads:p.threads?.map(t=>t===active ? {...t,turns} : t)} : {...next,chat:turns},undefined,lighting)
     }
     const suggestions = p.definition ? [] : [

@@ -76,7 +76,7 @@ npm test
 
 ### Refresh bundled assets
 
-- [vendor/hoprift-sdk](vendor/hoprift-sdk) is a TypeScript port of the in-memory preview from Game SDK 1.2.0. Export SDK updates to a temporary directory, merge preview changes into `game.ts` and update `VERSION`. Exporting directly into Studio would restore the JavaScript files.
+- [vendor/hoprift-sdk](vendor/hoprift-sdk) uses the shared creator runtime. Run `node export.mjs ../Studio studio` from the Game SDK checkout. The player grants only in-memory storage.
 - Run `npm run generate:course` from Studio to rebuild Switchback. Update pins in both Studio and the project API and preserve the package bytes across checkouts.
 - Run `npm run generate:card` to regenerate the social card in `public/og.png`.
 

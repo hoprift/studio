@@ -10,6 +10,8 @@ import { Composer } from './components/Composer'
 import { Icon, Workspace, type Tab } from './components/Workspace'
 import { applyPrompt } from './lib/prompt'
 import { Store } from './lib/store'
+import { ContextMenu, ChatIcon, chatName, type Popup } from './components/ContextMenu'
+import type { ChatOptions, Thread } from './lib/model'
 
 const home = platform + '/'
 function route() {
@@ -31,8 +33,9 @@ export function Studio({user}:{user:Profile}) {
     const [error,setError] = useState('')
     const [{id,tab,thread},setRoute] = useState(route)
     const [expanded,setExpanded] = useState(false)
+    const [popup,setPopup]=useState<Popup>()
     useEffect(() => {
-        function navigate() { setRoute(route()); setExpanded(false) }
+        function navigate() { setPopup(undefined); setRoute(route()); setExpanded(false) }
         window.addEventListener('popstate',navigate)
         return () => window.removeEventListener('popstate',navigate)
     },[])
@@ -119,8 +122,11 @@ export function Studio({user}:{user:Profile}) {
     const current = projects.find(p => p.id === id)
     const runs = projects.reduce((sum,p) => sum+p.runs,0)
     const visible = projects.filter(p => p.title.toLowerCase().includes(query.trim().toLowerCase()))
-    const threads = current ? [{id:'',turns:current.chat ?? []},...current.threads ?? []] : []
-    const selected = threads.find(t=>t.id===thread)?.id ?? ''
+    const threads:Thread[] = current ? [
+        ...(current.chat?.length ? [{...current.mainChat,id:'',turns:current.chat}] : []),
+        ...(current.threads ?? []).filter(t=>t.turns.length)
+    ].sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned)) : []
+    const selected = thread==='new' ? thread : threads.find(t=>t.id===thread)?.id ?? threads[0]?.id ?? 'new'
     function update(next:Project,restore?:number,lighting?:{extra?:boolean,prompt:string}) {
         return write(async()=>{
             if(!store.remote&&lighting&&isWorld(next.definition)){
@@ -138,10 +144,49 @@ export function Studio({user}:{user:Profile}) {
             loaded([saved,...projects!.filter(p=>p.id!==saved.id)])
         })
     }
-    async function newChat() {
-        if (!current) return
-        const fresh = {id:crypto.randomUUID(),turns:[]}
-        if (await update({...current,threads:[fresh,...current.threads ?? []]})) open(id,'Chat',fresh.id)
+    function newChat() {
+        open(id,'Chat','new')
+        requestAnimationFrame(()=>document.getElementById('idea')?.focus())
+    }
+    function deleteProject(project:Project) {
+        if (confirm('Delete “'+project.title+'” and all its chats and history?')) void write(async()=>{
+            await store.save('delete',project)
+            loaded(projects!.filter(p=>p.id!==project.id))
+            if (id===project.id) open()
+        })
+    }
+    function projectMenu(e:React.MouseEvent,project:Project) {
+        e.preventDefault()
+        setPopup({project,x:e.clientX,y:e.clientY})
+    }
+    function menu() {
+        if(!popup) return null
+        const common={popup,close:()=>setPopup(undefined)}
+        if('project' in popup) {
+            const p=popup.project
+            return <ContextMenu {...common} actions={[
+                {label:'Edit',run:()=>open(p.id)},
+                {label:'Play',run:()=>open(p.id,'Play')},
+                {label:'Duplicate',run:()=>duplicate(p)}
+            ]} rename={title=>update(revise(p,{...p,title},'Renamed project'))}
+                remove={()=>deleteProject(p)}/>
+        }
+        if(!current) return null
+        const project=current
+        const t=popup.chat
+        function change(options:ChatOptions) {
+            return update(t.id ? {...project,threads:project.threads?.map(item=>item.id===t.id?{...item,...options}:item)}
+                : {...project,mainChat:{...project.mainChat,...options}})
+        }
+        return <ContextMenu {...common} actions={[
+            {label:t.pinned?'Unpin chat':'Pin chat',run:()=>change({pinned:!t.pinned})}
+        ]} rename={name=>change({name})} customize={change} remove={async()=>{
+            if(!confirm('Delete chat “'+chatName(t)+'”?')) return
+            const next=t.id ? {...project,threads:project.threads?.filter(item=>item.id!==t.id)}
+                : {...project,chat:[],mainChat:undefined}
+            if(await update(next) && selected===t.id && route().id===id && route().thread===thread)
+                open(id,'Chat',threads.find(item=>item.id!==t.id)?.id ?? 'new')
+        }}/>
     }
     return <>
         <Header account={user} runs={runs}>
@@ -167,13 +212,24 @@ export function Studio({user}:{user:Profile}) {
                         <h3>Chats</h3>
                         <button aria-label="New chat" onClick={newChat}>＋ <span>New chat</span></button>
                         {threads.map(t=>{
-                            const name=t.turns[0]?.prompt || (t.id ? 'New conversation' : 'Main chat')
-                            return <button key={t.id} title={name} aria-label={name} aria-current={tab==='Chat' && selected===t.id}
-                                onClick={()=>open(id,'Chat',t.id)}><Icon name="Chat"/><span>{name}</span></button>
+                            const name=chatName(t)
+                            return <div key={t.id} className="chat-item" onContextMenu={e=>{
+                                e.preventDefault()
+                                setPopup({chat:t,x:e.clientX,y:e.clientY})
+                            }}>
+                                <button className="chat-icon" aria-label={'Customize icon for '+name} title="Icon & color" onClick={e=>{
+                                    const rect=e.currentTarget.getBoundingClientRect()
+                                    setPopup({chat:t,x:rect.right,y:rect.top,picker:true})
+                                }}><ChatIcon {...t}/></button>
+                                <button className="chat-link" title={name} aria-label={name} aria-current={tab==='Chat' && selected===t.id}
+                                    onClick={()=>open(id,'Chat',t.id)}><ChatIcon {...t}/><span>{name}</span>
+                                    {t.pinned && <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-label="Pinned"><path d="M14 2l8 8-3 1-4 4v5l-5-5-7 7-1-1 7-7-5-5h5l4-4z"/></svg>}
+                                </button>
+                            </div>
                         })}
                     </> : <>
                         <h3>Projects</h3>
-                        {projects.map(p=><button key={p.id} title={p.title} aria-label={p.title} onClick={()=>open(p.id)}>
+                        {projects.map(p=><button key={p.id} onContextMenu={e=>projectMenu(e,p)} title={p.title} aria-label={p.title} onClick={()=>open(p.id)}>
                             <i className="mini"><Cover {...p}/></i><span>{p.title}</span>
                         </button>)}
                     </>}
@@ -190,13 +246,12 @@ export function Studio({user}:{user:Profile}) {
             {current ? <Workspace store={store} key={current.id} project={current} tab={tab} thread={selected}
                 onChange={update} onChat={()=>open(id,'Chat',selected)}
                 onDuplicate={()=>duplicate(current)}
-                onDelete={()=>{
-                    if (confirm('Delete “'+current.title+'” and all its chats and history?')) void write(async()=>{
-                        await store.save('delete',current)
-                        loaded(projects.filter(p=>p.id!==id))
-                        open()
-                    })
-                }}/> :
+                onCreated={created=>{
+                    if(route().id!==id || route().thread!==thread || route().tab!=='Chat') return
+                    history.replaceState({tab:'Chat',thread:created},'')
+                    setRoute(route())
+                }}
+                onDelete={()=>deleteProject(current)}/> :
             <section className="library">
                 {id && <p role="alert">This project isn’t available in this browser.</p>}
                 {tab==='Settings' ? <>
@@ -219,7 +274,7 @@ export function Studio({user}:{user:Profile}) {
                 </div>
                 {!projects.length && <div className="empty"><i className="loot console"/>Your games will appear here.</div>}
                 <div className="cards">
-                    {visible.map(p => <article className="tile" key={p.id}>
+                    {visible.map(p => <article className="tile" key={p.id} onContextMenu={e=>projectMenu(e,p)}>
                         <div>
                             <div className="art"><Cover {...p}/></div>
                             <div className="details"><h3>{p.title}</h3><span>{p.definition?'Kern course':p.mode} · {p.runs} {p.runs === 1 ? "playtest" : "playtests"}</span></div>
@@ -236,6 +291,7 @@ export function Studio({user}:{user:Profile}) {
                 </>}
             </section>}
             </main>
+            {menu()}
         </div>
     </>
 }

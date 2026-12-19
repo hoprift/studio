@@ -1,10 +1,16 @@
 import {init} from '@kern/runtime'
 import wasm from '@kern/runtime/wasm?url'
-import {createPreviewGame} from '../vendor/hoprift-sdk/game.ts'
+import {createCreatorGame} from '../vendor/hoprift-sdk/game.ts'
 import {rules,type Definition} from './definition'
 
 export async function mount(id:string,def:Definition,signal:AbortSignal,
     send:(type:string,score?:number)=>void, fail:()=>void,files?:Record<string,string>) {
+    signal.throwIfAborted()
+    const sdk=createCreatorGame({
+        id,version:String(def.pin.world.revision),maxPlayers:1,minSdk:'1.4.0',permissions:['storage']
+    })
+    signal.addEventListener('abort',()=>sdk.dispose(),{once:true})
+    const result=sdk.saveSlot!({key:'score',version:1,defaults:0})
     const bytes=await fetch(wasm,{signal,credentials:'omit'})
     if (!bytes.ok) throw Error('Kern unavailable')
     const kern=await init(await bytes.arrayBuffer())
@@ -17,10 +23,6 @@ export async function mount(id:string,def:Definition,signal:AbortSignal,
     signal.throwIfAborted()
     const profile=world.layout.profile!
     const gates=def.goals.map(id=>profile.markers.find(m=>m.id===id && m.kind==='goal')!)
-    const sdk=createPreviewGame({projectId:id})
-    signal.addEventListener('abort',()=>sdk.dispose(),{once:true})
-    await sdk.progress()
-    signal.throwIfAborted()
     const markerRound=rules(def)
     const game=kern.open({scene:'forma',world,tickRate:60,markerRound})
     const canvas=document.querySelector('canvas')!
@@ -100,13 +102,15 @@ export async function mount(id:string,def:Definition,signal:AbortSignal,
             const {phase,score}=game.round!
             if(phase==='running') frame=requestAnimationFrame(step)
             else {
-                sdk.storage.setItem('score',String(score))
+                result.write(score)
+                sdk.lifecycle.report('end')
                 send('player.finish',score)
                 document.querySelector('footer')!.textContent='Restart preview to race again'
             }
         } catch { fail() }
     }
     draw()
+    sdk.lifecycle.report('ready')
     play.disabled=false
     play.addEventListener('click',()=>{
         play.remove()
@@ -122,6 +126,7 @@ export async function mount(id:string,def:Definition,signal:AbortSignal,
             document.querySelector('footer')!.append(button)
         })
         game.start()
+        sdk.lifecycle.report('start')
         send('player.start')
         previous=performance.now()
         frame=requestAnimationFrame(step)

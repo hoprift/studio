@@ -1,0 +1,31 @@
+.studio-menu { margin:0; padding:0; position:fixed; max-width:calc(100vw - 16px); max-height:calc(100dvh - 16px); border:1px solid #554d68; background:#262332; color:var(--text); border-radius:15px; box-shadow:0 12px 40px #0008; font:700 14px 'DM Sans Variable',sans-serif }
+.studio-menu::backdrop { background:transparent }
+.studio-menu>div { padding:7px; min-width:188px }
+.studio-menu button { display:flex; align-items:center; justify-content:space-between; padding:9px 12px; width:100%; border-radius:9px }
+.studio-menu button:hover { background:#403853 }
+.studio-menu .danger { color:#ff959a; margin-top:5px; border-top:1px solid var(--line) }
+.studio-menu strong { display:block; padding:6px 8px; color:var(--muted) }
+.studio-menu form { padding:6px }
+.studio-menu input { display:block; margin-top:8px; width:min(240px,70vw); padding:9px 11px; background:var(--field); border:1px solid var(--line); border-radius:9px }
+.studio-menu footer { display:flex; gap:5px; margin-top:10px }
+.studio-menu footer button,.studio-menu button[aria-pressed] { justify-content:center }
+.studio-menu footer button:last-child { background:var(--purple); color:var(--ink) }
+.shape-grid,.color-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:3px }
+.color-grid { grid-template-columns:repeat(4,1fr) }
+.studio-menu button[aria-pressed=true] { background:#493961; box-shadow:inset 0 0 0 1px var(--purple) }
+.color-grid i { width:17px; height:17px; border-radius:50% }
+.chat-item { display:flex; align-items:center; border-radius:11px }
+.chat-item:hover { background:#312c41 }
+.chat-item:has([aria-current=true]) { background:#392e50; color:#dac6ff }
+.sidebar .chat-item .chat-icon { width:38px; justify-content:center; padding:0 }
+.sidebar .chat-item .chat-icon:hover { background:#514368 }
+.sidebar .chat-item .chat-link { flex:1; min-width:0; padding-left:2px }
+.chat-link svg[aria-label="Pinned"] { margin-left:auto; color:var(--purple) }
+@media(max-width:1100px) {
+    .sidebar[data-expanded=false] .chat-item .chat-icon,.sidebar[data-expanded=false] .chat-link svg[aria-label="Pinned"] { display:none }
+    .sidebar[data-expanded=false] .chat-item .chat-link { padding:0 }
+}
+@media(min-width:1101px) {
+    .chat-link svg:first-child { display:none }
+}
+.sidebar[data-expanded=true] .chat-link svg:first-child { display:none }

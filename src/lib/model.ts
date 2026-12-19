@@ -8,12 +8,14 @@ export type GameConfig = {
 }
 export type Version = { number:number, saved:number, label:string, config:GameConfig }
 type Turn = { prompt:string, reply:string, images?:string[] }
-type Thread = { id:string, turns:Turn[] }
+export type ChatOptions = {name?:string, pinned?:boolean, icon?:string, color?:string}
+export type Thread = ChatOptions & { id:string, turns:Turn[] }
 export type Project = GameConfig & {
     worldHead?:number
     version?:number
     versions?: Version[]
     chat?: Turn[]
+    mainChat?: ChatOptions
     threads?: Thread[]
     id: string
     updated: number
@@ -62,14 +64,21 @@ function validChat(chat:Turn[]) {
         turn.images.every(src => typeof src === 'string' && src.startsWith('data:image/')))))
 }
 
+function validOptions(value:ChatOptions) {
+    return !!value && typeof value==='object' &&
+        (value.pinned===undefined || typeof value.pinned==='boolean') &&
+        [value.name,value.icon,value.color].every(v=>v===undefined || typeof v==='string')
+}
+
 export function parseProjects(raw:string):Project[] {
     const list = JSON.parse(raw)
     if (!Array.isArray(list) || !list.every(p => validConfig(p) &&
         (p.version===undefined || (Number.isSafeInteger(p.version) && p.version>0)) && typeof p.id === 'string' && !!p.id.trim() && Number.isFinite(p.updated) && Number.isFinite(p.runs) &&
         Number.isFinite(p.best) &&
         (p.chat === undefined || validChat(p.chat)) &&
+        (p.mainChat === undefined || validOptions(p.mainChat)) &&
         (p.threads === undefined || (Array.isArray(p.threads) && p.threads.every((thread:Thread) =>
-            typeof thread?.id === 'string' && validChat(thread.turns)))) &&
+            typeof thread?.id === 'string' && validOptions(thread) && validChat(thread.turns)))) &&
         (p.versions === undefined || (Array.isArray(p.versions) && p.versions.every((v:Version) =>
             Number.isSafeInteger(v?.number) && Number.isFinite(v.saved) &&
             typeof v.label === 'string' && validConfig(v.config) && !!p.definition===!!v.config.definition)))))

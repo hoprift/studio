@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
-import { isWorld, packaged, type Definition } from '../../player/definition'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { isWorld, packaged } from '../../player/definition'
 import { islandFiles } from '../lib/island'
-import { versionsOf, type Project, type Version, type Turn } from '../lib/model'
+import { versionsOf, type Project, type Version } from '../lib/model'
 import { request } from '../lib/session'
 import type { Store } from '../lib/store'
 import { getRender } from '../lib/studioData'
 import { Cover } from './Cover'
+import {Dropdown} from './Dropdown'
 import './assets.css'
 
 type Props = {
@@ -13,7 +14,6 @@ type Props = {
     store: Store
     render?: string
     onUse: (src:string)=>void
-    onPrompt: (turn:Turn)=>void
 }
 
 type ImageAsset = {name:string, src:string, detail:string}
@@ -41,53 +41,25 @@ function Lightbox({asset, onUse, onClose}:{
     </dialog>
 }
 
-function WorldAssets({definition, store, id, number}:{
-    definition:Definition, store:Store, id:string, number:number
-}) {
-    const [files,setFiles] = useState<Record<string,string>>()
-    const [failed,setFailed] = useState(false)
-    const [open,setOpen] = useState(false)
-    const [attempt,retry] = useState(0)
-    const hash = definition.pin.manifestHash
-    useEffect(()=>{
-        if(!open) return
-        let live = true
-        setFailed(false)
-        async function load() {
-            const pack = store.remote
-                ? (await request(store.code,'island',{id,hash})).files
-                : await islandFiles(id,definition)
-            if(!pack) throw Error()
-            if(live) setFiles(Object.fromEntries(Object.entries(pack).filter(([name])=>name.endsWith('.glb'))))
-        }
-        load().catch(()=>{ if(live) setFailed(true) })
-        return ()=>{ live=false }
-    },[open,attempt,id,store,hash,definition])
+const categories=['All assets','Animations','Props','Images']
+type WorldAsset = {name:string, detail:string, download?:string, data?:string, animated?:boolean}
 
-    const counts = new Map<string,number>()
-    if(isWorld(definition)) {
-        for(const item of definition.layout.items) {
-            const name = item.asset?.name ?? item.kind
-            counts.set(name,(counts.get(name)??0)+1)
-        }
-    }
-    const name = isWorld(definition) ? definition.layout.name : 'Marea'
-    return <details onToggle={e=>setOpen(e.currentTarget.open)}>
-        <summary>{name} · v{number}</summary>
-        {[...counts].map(([label,count])=><div key={label} className="asset-row">
-            <span>{label}</span><b>×{count}</b>
-        </div>)}
-        {failed ? <button onClick={()=>retry(i=>i+1)}>Couldn’t load 3D files. Retry</button>
-        : !files ? <p role="status">Loading 3D files…</p>
-        : !Object.keys(files).length ? <p>No 3D files available.</p>
-        : Object.entries(files).map(([path,data])=><a key={path} className="asset-row"
-            href={'data:model/gltf-binary;base64,'+data} download={name+'-v'+number+'-'+path.replaceAll('/','-')}>
-            <span>{path}</span> <b>Download ↓</b>
-        </a>)}
-    </details>
+function hasAnimations(data:string) {
+    // Read only the JSON chunk of a binary glTF file.
+    try {
+        const header=atob(data.slice(0,28))
+        if(!header.startsWith('glTF')) return false
+        const size=new DataView(Uint8Array.from(header,c=>c.charCodeAt(0)).buffer).getUint32(12,true)
+        const json=atob(data.slice(0,Math.ceil((20+size)/3)*4)).slice(20,20+size)
+        return !!JSON.parse(json).animations?.length
+    } catch { return false }
 }
 
-export function Assets({project,store,render,onUse,onPrompt}:Props) {
+export function Assets({project,store,render,onUse}:Props) {
+    const [category,setCategory]=useState(categories[0])
+    const [files,setFiles]=useState<WorldAsset[]>([])
+    const [loading,setLoading]=useState(false)
+    const [fileError,setFileError]=useState(false)
     const [query,setQuery]=useState('')
     const [selected,select] = useState<ImageAsset>()
     const [cover,setCover] = useState<string>()
@@ -133,6 +105,50 @@ export function Assets({project,store,render,onUse,onPrompt}:Props) {
         return ()=>{ seq++; window.removeEventListener('studio-render',refresh) }
     },[project,store,versions])
 
+    const worlds=useMemo(()=>{
+        const unique=new Map<string,Version>()
+        for(const version of versions) {
+            const def=version.config.definition
+            if(def && packaged(def) && !unique.has(def.pin.manifestHash)) unique.set(def.pin.manifestHash,version)
+        }
+        return [...unique.values()]
+    },[versions])
+    useEffect(()=>{
+        let live=true
+        setFiles([])
+        setFileError(false)
+        setLoading(!!worlds.length)
+        async function load(){
+            // Load one revision at a time to avoid parallel downloads of large packs.
+            const seen=new Set<string>()
+            for(const {config,number} of worlds){
+                const def=config.definition!
+                const name=isWorld(def)?def.layout.name:'Marea'
+                try {
+                    const pack=store.remote
+                        ? (await request(store.code,'island',{id:project.id,hash:def.pin.manifestHash})).files
+                        : await islandFiles(project.id,def)
+                    if(!live) return
+                    if(!pack) throw Error()
+                    const assets:WorldAsset[]=[]
+                    for(const [path,data] of Object.entries(pack)){
+                        if(!path.endsWith('.glb') || seen.has(data)) continue
+                        seen.add(data)
+                        assets.push({name:path,detail:name+' · v'+number,data,animated:hasAnimations(data),
+                            download:name+'-v'+number+'-'+path.replaceAll('/','-')})
+                    }
+                    setFiles(previous=>[...previous,...assets])
+                } catch {
+                    if(!live) return
+                    setFileError(true)
+                }
+            }
+            if(live) setLoading(false)
+        }
+        void load()
+        return ()=>{live=false}
+    },[worlds,store,project.id,attempt])
+
     const seen = new Set<string>()
     function unique({src}:ImageAsset) {
         if(!/^data:image\/(png|jpeg|webp);base64,/.test(src) || seen.has(src)) return false
@@ -142,44 +158,48 @@ export function Assets({project,store,render,onUse,onPrompt}:Props) {
     const artwork:ImageAsset[]=[]
     if(cover) artwork.push({name:'Cover art',src:cover,detail:project.title})
     if(render) artwork.push({name:'Current preview',src:render,detail:project.title})
-    const generated = [...artwork,...renders].filter(unique)
     const turns = [...project.chat??[],...project.threads?.flatMap(thread=>thread.turns)??[]]
-    const prompts = [...new Map(turns.filter(t=>t.prompt.toLowerCase().includes(query.trim().toLowerCase()))
-        .map(t=>[t.prompt,t])).values()].reverse()
-    const attachments = turns.flatMap(turn=>turn.images?.map(src=>({src,detail:turn.prompt,name:'Chat image'}))??[]).filter(unique)
-    const worlds = new Map<string,Version>()
-    for(const version of versions) {
-        const def=version.config.definition
-        if(def && packaged(def) && !worlds.has(def.pin.manifestHash)) worlds.set(def.pin.manifestHash,version)
+    const attachments=turns.flatMap(turn=>turn.images?.map(src=>({src,detail:turn.prompt,name:'Reference image'}))??[])
+    const term=query.trim().toLowerCase()
+    const matches=({name,detail}:{name:string,detail:string})=>(name+' '+detail).toLowerCase().includes(term)
+    const images=category==='Props'||category==='Animations'?[]:[...artwork,...renders,...attachments].filter(unique).filter(matches)
+    const props:WorldAsset[]=[]
+    for(const {config,number} of worlds){
+        if(!isWorld(config.definition)) continue
+        const counts=new Map<string,number>()
+        for(const item of config.definition.layout.items){
+            const name=item.asset?.name??item.kind
+            counts.set(name,(counts.get(name)??0)+1)
+        }
+        for(const [name,count] of counts) props.push({name,detail:config.definition.layout.name+' · v'+number+' · ×'+count})
     }
-    function gallery(title:string,items:ImageAsset[]) {
-        return <section>
-            <h3>{title} <span>{items.length}</span></h3>
-            <div className="asset-grid">{items.map((item,index)=>
-                <button key={index} onClick={()=>select(item)} title={item.detail}>
-                    <img loading="lazy" src={item.src} alt=""/>
-                    <span>{item.name==='Chat image'? item.detail : item.name}</span>
-                </button>)}</div>
-        </section>
-    }
+    const models=[...props,...files].filter(item=>matches(item) &&
+        (category==='All assets'||category==='Props'||(category==='Animations'&&item.animated)))
+    const showFiles=category!=='Images'
     return <div className="project-assets">
         <div ref={svg} hidden><Cover {...project}/></div>
-        {failed && <button onClick={()=>retry(i=>i+1)}>Couldn’t load previous versions. Retry</button>}
-        {gallery('Artwork & renders',generated)}
-        {worlds.size>0 && <section>
-            <h3>Forma worlds <span>{worlds.size}</span></h3>
-            {[...worlds].map(([hash,{config,number}])=><WorldAssets key={hash} definition={config.definition!}
-                store={store} id={project.id} number={number}/>)}
-        </section>}
-        {gallery('Chat images',attachments)}
-        {!attachments.length && <p>Images and screenshots sent in project chats will appear here.</p>}
-        <details className="asset-prompts">
-            <summary>Project prompts · {prompts.length}</summary>
-            <input type="search" aria-label="Search prompts" placeholder="Search all chats" value={query} onChange={event=>setQuery(event.target.value)}/>
-            {prompts.map(turn=><button type="button" className="asset-row" key={turn.prompt} onClick={()=>onPrompt(turn)}>
-                <span>{turn.prompt}</span><b>Reuse</b>
-            </button>)}
-        </details>
+        <div className="asset-tools">
+            <input type="search" aria-label="Search assets" placeholder="Search assets" value={query} onChange={event=>setQuery(event.target.value)}/>
+            <Dropdown label="Filter assets" value={category} options={categories.map(label=>({label,value:label}))} onChange={setCategory}/>
+        </div>
+        <div className="asset-results">
+            <div className="asset-grid">
+                {images.map((item,index)=><button key={index} onClick={()=>select(item)} title={item.detail}>
+                    <img loading="lazy" src={item.src} alt=""/>
+                    <span>{item.name==='Reference image'?item.detail:item.name}</span>
+                </button>)}
+                {models.map(({name,detail,data,download,animated},index)=>{
+                    const label=<><span>{name}</span><small>{detail}{animated?' · Animated':''}</small></>
+                    return data?<a key={index} title={download} href={'data:model/gltf-binary;base64,'+data} download={download}>
+                        {label}<b>Download ↓</b>
+                    </a>:<div key={index}>{label}</div>
+                })}
+            </div>
+            {failed && <button onClick={()=>retry(i=>i+1)}>Couldn’t load previous versions. Retry</button>}
+            {showFiles && fileError && <button onClick={()=>retry(i=>i+1)}>Couldn’t load 3D files. Retry</button>}
+            {showFiles && loading && <p role="status">Loading 3D files…</p>}
+            {!images.length && !models.length && !(showFiles && (loading||fileError)) && !failed && <p role="status">No matching assets.</p>}
+        </div>
         {selected && <Lightbox asset={selected} onUse={onUse} onClose={()=>select(undefined)}/>}
     </div>
 }

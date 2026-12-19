@@ -184,7 +184,10 @@ header b { margin-right:auto }
 .sidebar .toggle,.scrim { display:none }
 .sidebar { overflow-y:auto }
 .sidebar .lists { min-height:84px }
-.instructions { overflow:auto; padding:16px; color:var(--muted); font-size:14px; line-height:1.55 }
+.instructions { flex:1; min-height:0; display:flex; flex-direction:column; padding-top:16px; color:var(--muted); font-size:14px; line-height:1.55 }
+.instructions-body { overflow:auto; flex:1; scrollbar-width:thin }
+.instructions-actions { display:flex; align-items:center; justify-content:space-between; gap:10px; padding-top:12px }
+.instructions-actions button { flex:none }
 .instructions label { font-weight:800; font-size:16px; color:var(--text) }
 .instructions textarea { display:block; font:inherit; width:100%; resize:vertical; border:1px solid var(--line); padding:12px; border-radius:12px; background:#17151e; color:var(--text) }
 .instructions small { display:block; text-align:right }

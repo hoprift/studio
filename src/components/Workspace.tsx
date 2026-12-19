@@ -128,7 +128,6 @@ export function Workspace({store,project:p,tab,thread,onChat,onCreated,onChange,
         return onChange(active ? {...next,threads:p.threads?.map(t=>t===active ? {...t,turns} : t)} : {...next,chat:turns},undefined,lighting,generation)
     }
     const suggestions = p.definition ? [
-        p.definition.seconds===60?'Set 90 seconds':'Set 60 seconds',
         ...(isIsland(p.definition)?[p.definition.extra?'Remove lanterns':'Add four lanterns at the pier']:[]),
         ...(isWorld(p.definition)?['Two gates are enough to win']:[]),
     ] : [
@@ -145,8 +144,7 @@ export function Workspace({store,project:p,tab,thread,onChat,onCreated,onChange,
                         if (await onChange(revise(p,{...p,title},'Renamed project'))) onChat()
                     }}/>}
                 {tab === 'History' && <History store={store} project={p} onChange={onChange} onDuplicate={onDuplicate}/>}
-                {tab === 'Assets' && <Assets store={store} project={p} render={render} onUse={asset=>compose({asset})}
-                    onPrompt={({prompt,images,mode})=>compose({text:prompt,images,mode})}/>}
+                {tab === 'Assets' && <Assets store={store} project={p} render={render} onUse={asset=>compose({asset})}/>}
                 {tab === 'Context' && <ProjectContext store={store} project={p}/>}
                 <div className="conversation" hidden={tab !== 'Chat'}>
                     <div className="log" role="log" aria-label="Project chat" ref={log} onScroll={e=>{

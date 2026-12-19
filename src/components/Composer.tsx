@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { GameConfig } from '../lib/model'
 import './composer.css'
+import {Dropdown} from './Dropdown'
 
 type Reference = { src:string, rgb:number[], screenshot?:boolean }
 async function resize(file:File|string):Promise<Reference> {
@@ -129,18 +130,14 @@ export function Composer({compact=false,onSend,generating,onStop,draft}:Props) {
             <button type="button" className="attach" disabled={busy || refs.length===3} aria-label="Add images" title="Add images to suggest a theme from their colors" onClick={()=>picker.current?.click()}>
                 <span>＋</span>{!compact && (loading ? 'Loading…' : 'Add context')}
             </button>
-            {compact && <select aria-label="Chat mode" disabled={busy} value={mode}
+            {compact && <Dropdown label="Chat mode" disabled={busy} value={mode}
                 title={mode==='ask'?'Ask without changing your project':'Build changes to your game'}
-                onChange={event=>setMode(event.target.value==='ask'?'ask':'build')}>
-                <option value="build">Build</option>
-                <option value="ask">Ask</option>
-            </select>}
-            <select className="composer-model" aria-label="Model" value={model} disabled={busy || !models.length}
+                options={[{value:'build',label:'Build'},{value:'ask',label:'Ask'}]}
+                onChange={value=>setMode(value==='ask'?'ask':'build')}/>}
+            <Dropdown className="composer-model" label="Model" value={model} disabled={busy}
                 title={model || (models.length?'Select model':'No AI models configured. Studio uses built-in rules.')}
-                onChange={event=>setModel(event.target.value)}>
-                <option value="">Local · 0 tokens</option>
-                {models.map(id=><option key={id} value={id} disabled>{id} · Requires Sandbox</option>)}
-            </select>
+                onChange={setModel} options={[{value:'',label:'Local · 0 tokens'},
+                    ...models.map(id=>({value:id,label:id+' · Requires Sandbox',disabled:true}))]}/>
             {generating && onStop ? <button key="stop" className="stop-generation" type="button" title="Stop generation" aria-label="Stop generation" onClick={e=>{e.preventDefault(); onStop()}}>
                 <span aria-hidden="true">■</span>{!compact && 'Stop'}
             </button> : <button type="submit" disabled={!text.trim() || busy} aria-label={compact ? 'Send' : 'Create game'}>

@@ -1,3 +1,4 @@
+import {openSavedHistory,duplicateFromLibrary} from './project-actions.ts'
 import type {ChildProcess} from 'node:child_process'
 import type {Browser,Page,LaunchOptions} from 'playwright-core'
 import {bend} from './bend.ts'
@@ -144,13 +145,11 @@ try{
     await ready(2)
     assert.deepEqual((await get()).definition,second.definition)
     console.log('Brave: signed back in, ten lights')
-    await click('Settings')
-    await click('History')
+    await openSavedHistory(page)
     await click('Restore version 1')
     await ready(1)
     assert.deepEqual((await get()).definition,first.definition)
-    await click('Settings')
-    await click('Duplicate')
+    await duplicateFromLibrary(page)
     await page.waitForURL(u=>u.href!==url&&u.pathname.startsWith('/project/'))
     await ready(1)
     const copy='/'+page.url().split('/').pop()
@@ -217,8 +216,7 @@ try{
     await user.access(worldId,400,{method:'PUT',data:{requestId:crypto.randomUUID(),baseVersion:before.version,
         project:{...before,forma:{...valley.layout,items:[{...valley.layout.items[0],kind:'unknown'}]}}}})
     assert.deepEqual(await get(worldId),before)
-    await click('Settings')
-    await click('Duplicate')
+    await duplicateFromLibrary(page)
     await page.waitForURL(u=>u.pathname!=='/project'+worldId&&u.pathname.startsWith('/project/'))
     await frame().locator('#play:enabled').waitFor()
     assert.deepEqual((await get(worldPath())).definition,valley)

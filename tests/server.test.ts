@@ -1,3 +1,4 @@
+import {openSavedHistory,duplicateFromLibrary} from './project-actions.ts'
 import type {Browser,Page} from 'playwright-core'
 import type {TestApi} from './api.test.ts'
 import type {Project} from '../src/lib/model.ts'
@@ -129,18 +130,16 @@ async function exercise(browser:Browser,api?:TestApi) {
     const b=await profile({user:'a'})
     await b.goto(url)
     await b.locator('.session[data-version="1"]').waitFor()
-    await click(a,'Settings')
-    await a.getByText('90',{exact:true}).click()
-    await click(a,'Save changes')
+    await a.locator('#idea').fill('90 seconds')
+    await a.locator('#idea').press('Enter')
     await a.locator('.session[data-version="2"]').waitFor()
     await click(b,'Settings')
-    await b.getByLabel('Game title').fill('Lost update')
+    await b.getByLabel('Project name').fill('Lost update')
     await click(b,'Save changes')
     await b.getByText(/Project conflict/).waitFor()
     await b.reload()
     await b.locator('.play-preview[data-seconds="90"]').waitFor()
-    await click(b,'Settings')
-    await click(b,'History')
+    await openSavedHistory(b)
     await click(b,'Restore version 1')
     await b.locator('.session[data-version="3"]').waitFor()
     await b.locator('.play-preview[data-seconds="60"]').waitFor()
@@ -156,8 +155,7 @@ async function exercise(browser:Browser,api?:TestApi) {
         }
         assert.deepEqual((await (await fetch(target,{headers:headers('a')})).json()).project,project)
     }
-    await click(b,'Settings')
-    await click(b,'Duplicate')
+    await duplicateFromLibrary(b)
     await b.waitForURL(u=>u.href!==url)
     await b.locator('.project-title h1').filter({hasText:'(copy)'}).waitFor()
     await click(b,'Settings')

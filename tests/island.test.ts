@@ -1,3 +1,4 @@
+import {openSavedHistory} from './project-actions.ts'
 import {chromium} from 'playwright-core'
 import {mkdtempSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
@@ -56,8 +57,7 @@ try{
     assert.equal(second.chat.length,2)
     if(process.env.STUDIO_SHOTS)await frame.locator('canvas').screenshot({path:join(process.env.STUDIO_SHOTS,'island-edit.png')})
     await win()
-    await click('Settings')
-    await click('History')
+    await openSavedHistory(page)
     await click('Restore version 1')
     await page.locator('.play-preview[data-revision="1"]').waitFor()
     assert.deepEqual((await ready(1)).definition,first.definition)

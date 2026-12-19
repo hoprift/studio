@@ -252,8 +252,6 @@ export function Studio({user}:{user:Profile}) {
             {error && <p role="alert">{error}</p>}
             {current ? <Workspace store={store} key={current.id} project={current} tab={tab} thread={selected}
                 onChange={update} onChat={()=>open(id,'Chat',selected)}
-                onHistory={()=>open(current.id,'History',selected)}
-                onDuplicate={()=>duplicate(current)}
                 onCreated={created=>{
                     if(route().id!==id || route().thread!==thread || route().tab!=='Chat') return
                     history.replaceState({tab:'Chat',thread:created},'')
@@ -266,7 +264,7 @@ export function Studio({user}:{user:Profile}) {
                     <h1>Studio settings</h1>
                     <p className="note">Signed in as {user.name} · {user.plan}</p>
                     <p><a className="back" href={home+'#profile'}>Manage profile ↗</a></p>
-                    <p>Choose a project to edit its game settings, duplicate it or delete it.</p>
+                    <p>Choose a project to rename or delete it.</p>
                     {projects.map(p=><button className="entry" key={p.id} onClick={()=>open(p.id,'Settings')}>{p.title} →</button>)}
                 </> : <>
                 <div className="intro">

@@ -17,15 +17,13 @@ type Props = {
     thread:string
     onCreated:(id:string)=>void
     onChat:()=>void
-    onHistory:()=>void
-    onDuplicate:()=>void
     onDelete:()=>void
     onChange:(next:Project,restore?:number,lighting?:{extra?:boolean,prompt:string})=>Promise<boolean>
 }
 
 export type Tab = 'Chat'|'Settings'|'History'|'Play'
 
-export function Workspace({store,project:p,tab,thread,onChat,onCreated,onChange,onHistory,onDuplicate,onDelete}:Props) {
+export function Workspace({store,project:p,tab,thread,onChat,onCreated,onChange,onDelete}:Props) {
     const active = p.threads?.find(t=>t.id===thread)
     const chat = thread==='new' ? [] : active?.turns ?? p.chat ?? []
     const log = useRef<HTMLDivElement>(null)
@@ -86,15 +84,10 @@ export function Workspace({store,project:p,tab,thread,onChat,onCreated,onChange,
         <div className="workspace" data-view={tab} ref={workspace} style={{'--panel-width':width+'px'} as React.CSSProperties}>
             {tab!=='Play' && <div className="panel">
                 <h2>{tab}</h2>
-                {tab === 'Settings' && <>
-                    {!isWorld(p.definition)&&!isIsland(p.definition)&&<Editor key={p.updated} initial={p} onCancel={onChat}
-                        onSave={config => onChange(revise(p,config,'Edited settings'))}/>}
-                    <div className="tools">
-                        <button onClick={onHistory}>History</button>
-                        <button onClick={onDuplicate}>Duplicate</button>
-                        <button onClick={onDelete}>Delete project</button>
-                    </div>
-                </>}
+                {tab === 'Settings' && <Editor key={p.updated} initial={p.title} onDelete={onDelete}
+                    onSave={async title => {
+                        if (await onChange(revise(p,{...p,title},'Renamed project'))) onChat()
+                    }}/>}
                 {tab === 'History' && <History store={store} project={p} onChange={onChange}/>}
                 <div className="conversation" hidden={tab !== 'Chat'}>
                     <div className="log" role="log" aria-label="Project chat" ref={log}>

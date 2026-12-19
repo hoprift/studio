@@ -1,2 +1,2 @@
 export * from './creator.js'
-export {createRegistry,sdkVersion} from './runtime.js'
+export {createRegistry,sdkVersion,type PlayerMode} from './runtime.js'

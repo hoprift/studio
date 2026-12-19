@@ -8,7 +8,7 @@ export async function mount(id:string,def:Definition,signal:AbortSignal,
     signal.throwIfAborted()
     // Project intent never grants room access. This runtime simulates one local player.
     const sdk=createCreatorGame({
-        id,version:String(def.pin.world.revision),maxPlayers:1,minSdk:'1.4.0',permissions:['storage']
+        id,version:String(def.pin.world.revision),playerMode:'singleplayer',maxPlayers:1,minSdk:'1.5.0',permissions:['storage']
     })
     signal.addEventListener('abort',()=>sdk.dispose(),{once:true})
     const result=sdk.saveSlot!({key:'score',version:1,defaults:0})

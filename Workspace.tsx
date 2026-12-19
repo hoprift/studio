@@ -69,15 +69,14 @@ export function Workspace({store,project:p,tab,thread,onChat,onChange,onDuplicat
         const turns = [...chat,{...turn,images}]
         return onChange(active ? {...next,threads:p.threads?.map(t=>t===active ? {...t,turns} : t)} : {...next,chat:turns},undefined,lighting)
     }
-    const suggestions = isIsland(p.definition)?[p.definition.extra?'Remove the pier lanterns':'Add four lanterns at the pier','90 seconds']:p.definition ? ['60 seconds','90 seconds'] : [
+    const suggestions = p.definition ? [] : [
         p.mode === 'collect' ? 'Dodge spikes' : 'Collect stars',
         p.difficulty === 'Hard' ? 'Make it easier' : 'Make it harder',
         'Try ' + ({Ocean:'Sunset',Sunset:'Forest',Forest:'Ocean'})[p.theme],
     ]
-    return <section className="session">
+    return <section className="session" data-version={p.version}>
         <div className="project-bar">
             <h1>{p.title}</h1>
-            <small>{store.remote?'Hoprift account · v'+p.version :isIsland(p.definition)||isWorld(p.definition)?'Local Forma · World r'+p.definition.pin.world.revision:'Saved in this browser'}</small>
             {tab==='Play' && <button className="copy-game" onClick={onChat}>{isWorld(p.definition)||isIsland(p.definition)?'Chat':'Edit'}</button>}
         </div>
         <div className="workspace" data-view={tab}>
@@ -94,7 +93,7 @@ export function Workspace({store,project:p,tab,thread,onChat,onChange,onDuplicat
                 {tab === 'History' && <History store={store} project={p} onChange={onChange}/>}
                 <div className="conversation" hidden={tab !== 'Chat'}>
                     <div className="log" role="log" aria-label="Project chat" ref={log}>
-                        {!chat.length && <p>{isWorld(p.definition)?'Describe a change to this world.':p.definition ? 'Drive through all three gates in order. Choose a duration or rename your game.' : 'What would you like to change? Try “Rename it Star Quest” or choose a suggestion below.'}</p>}
+                        {!chat.length && <p>{isWorld(p.definition)?'Describe a change to this world.':p.definition ? 'Drive through all three gates in order. Type a new duration or rename your game.' : 'What would you like to change? Try “Rename it Star Quest” or choose a suggestion below.'}</p>}
                         {chat.map(({prompt,reply,images},i) => <div key={i}>
                             <p>{images?.map((src,j)=><img key={j} className="reference" src={src} alt="Color reference"/>)}{prompt}</p>
                             <div className="reply"><img src="/icon.svg" width="30" height="30" alt="Studio"/>
@@ -102,11 +101,10 @@ export function Workspace({store,project:p,tab,thread,onChat,onChange,onDuplicat
                             </div>
                         </div>)}
                     </div>
-                    {!isWorld(p.definition)&&!isIsland(p.definition)&&<div className="suggestions">
+                    {suggestions.length>0 && <div className="suggestions">
                         {suggestions.map(text => <button key={text} onClick={() => send(text)}>{text}</button>)}
                     </div>}
                     <Composer key={thread} compact onSend={send}/>
-                    <small>{isWorld(p.definition)?'Local commands · Terrain, props and goals':isIsland(p.definition)?'Local commands · Pier lanterns, title & duration':p.definition?'Local commands · Title & duration':'Local commands · Title, mode, theme & difficulty'}</small>
                 </div>
             </div>}
             <Preview account={store.remote?store.code:undefined} project={p} onChange={onChange}/>

@@ -8,43 +8,32 @@
     box-shadow:3px 4px var(--shadow);
     container-type:inline-size;
 }
-.preview-toolbar,.preview-stats,.preview-controls,.preview-controls [role=group] {
+.preview-toolbar,.preview-controls {
     display:flex;
     align-items:center;
     gap:8px;
 }
-.preview-toolbar,.preview-stats {
+.preview-toolbar {
     justify-content:space-between;
     flex-wrap:wrap;
     padding:14px clamp(12px,3cqw,22px);
 }
 .preview-toolbar h2 { font-size:21px }
-.preview-controls [role=group] { background:var(--field); border-radius:13px; padding:3px; gap:2px }
 .preview-controls button { display:grid; place-items:center; width:36px; height:36px; border-radius:10px }
 .preview-controls button:hover { background:var(--selected) }
-.preview-controls button[aria-pressed=true] { color:var(--ink); background:var(--purple) }
 .preview-viewport {
     flex:1;
     display:grid;
     place-items:center;
     grid-template-columns:minmax(0,1fr);
-    padding:clamp(10px,3cqw,24px) clamp(10px,3cqw,24px) 6px;
+    padding:clamp(10px,3cqw,24px);
     background:radial-gradient(#312e40 1px,transparent 1px) 0 0 / 16px 16px,var(--field);
-    border-block:2px solid var(--line);
+    border-top:2px solid var(--line);
+    border-radius:0 0 18px 18px;
 }
 .preview-screen { width:100% }
 .preview-screen iframe { display:block; width:100%; aspect-ratio:1.55; border:none; border-radius:14px }
 .preview-screen p { color:var(--muted) }
-.preview-screen[data-phone=true] {
-    max-width:390px;
-    border:6px solid #554d68;
-    border-radius:24px;
-    background:var(--surface);
-    margin-bottom:10px;
-}
-.preview-stats { justify-content:flex-start; font-size:14px; gap:8px 14px }
-.preview-stats span:first-child { margin-right:auto; text-transform:capitalize }
-.preview-stats strong { border-radius:20px; padding:5px 12px; background:#483c21; color:#ffe49a; font-weight:850 }
 .play-preview:is(:fullscreen,[data-expanded=true]) {
     position:fixed;
     inset:0;
@@ -69,7 +58,4 @@ body:has(.play-preview[data-expanded=true]) { overflow:hidden }
     .preview-toolbar h2 { font-size:17px }
     .preview-controls { gap:3px }
     .preview-controls button { width:32px; height:34px }
-    .preview-stats { font-size:13px }
-    .preview-stats span:first-child { width:100% }
-    .preview-stats strong { margin-left:auto }
 }

@@ -20,7 +20,7 @@ try{
     const project=()=>page.evaluate(()=>JSON.parse(localStorage['hoprift.studio.v1.offline'])[0])
     const click=name=>page.getByRole('button',{name,exact:true}).click()
     async function ready(n){
-        await page.getByText('Marea r'+n+' ·',{exact:false}).first().waitFor()
+        await page.locator('.play-preview[data-revision="'+n+'"]').waitFor()
         await frame.locator('#play:enabled').waitFor()
         const p=await project()
         assert.equal(p.definition.pin.world.revision,n)
@@ -31,7 +31,7 @@ try{
         await frame.locator('#play').click()
         await page.keyboard.down('ArrowUp')
         try{await frame.getByText(/You won!.*3 \/ 3/).waitFor()}finally{await page.keyboard.up('ArrowUp')}
-        await page.getByText('Best score 3').waitFor()
+        await page.locator('.play-preview[data-best="3"]').waitFor()
         console.log('Won · 3/3')
     }
     await page.goto('http://127.0.0.1:5294/?local')
@@ -58,7 +58,7 @@ try{
     await win()
     await click('History')
     await click('Restore version 1')
-    await page.locator('.preview-stats').getByText(/Marea r1/i).waitFor()
+    await page.locator('.play-preview[data-revision="1"]').waitFor()
     assert.deepEqual((await ready(1)).definition,first.definition)
     assert.deepEqual(errors,[])
     console.log('Island creation, restart, edit, both rounds and history passed')

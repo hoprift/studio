@@ -50,7 +50,7 @@ async function stop(){
 const click=name=>page.getByRole('button',{name,exact:true}).click()
 const frame=()=>page.frameLocator('iframe[title="Kern preview"]')
 async function ready(revision){
-    await page.locator('.preview-stats').getByText('Marea r'+revision+' ·',{exact:false}).waitFor()
+    await page.locator('.play-preview[data-revision="'+revision+'"]').waitFor()
     await frame().locator('#play:enabled').waitFor()
     await page.locator('[aria-busy="false"].studio').waitFor()
 }
@@ -58,7 +58,7 @@ async function win(){
     await frame().locator('#play').click()
     await page.keyboard.down('ArrowUp')
     try{await frame().getByText(/You won!.*3 \/ 3/).waitFor()}finally{await page.keyboard.up('ArrowUp')}
-    await page.getByText('Best score 3').waitFor()
+    await page.locator('.play-preview[data-best="3"]').waitFor()
     await page.locator('[aria-busy="false"].studio').waitFor()
 }
 async function login(account,method='sign-in/email'){

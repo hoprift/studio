@@ -6,8 +6,6 @@ main:has(.session) { width:100%; padding:14px 18px 18px; margin:0; flex:1; displ
 
 
 .project-bar h1 { font-size:clamp(23px,2.4vw,34px); flex:1 }
-.project-bar small,.conversation small { color:var(--muted) }
-.project-bar small::before { content:''; display:inline-block; width:9px; height:9px; border-radius:50%; background:#70eab9; margin-right:6px }
 .copy-game { font-weight:850; gap:7px; padding:9px 14px; border:2px solid var(--line); border-radius:24px; background:var(--surface) }
 .copy-game:hover,.suggestions button:hover { background:var(--selected) }
 .workspace { flex:1; display:grid; grid-template-columns:minmax(365px,1fr) minmax(0,2fr); gap:16px }
@@ -30,7 +28,6 @@ main:has(.session) { width:100%; padding:14px 18px 18px; margin:0; flex:1; displ
 .suggestions button { font-size:12px; padding:6px 8px; border:1px solid #625775; border-radius:18px; font-weight:750 }
 .compact .prompt { margin-top:10px; padding:8px }
 
-.conversation small { font-size:12px; display:block; text-align:center; margin-top:10px }
 @media(min-width:901px) {
     .studio:has(.session) { height:max(calc(100dvh - var(--bar)),550px) }
     main:has(.session) { min-height:0 }
@@ -40,7 +37,6 @@ main:has(.session) { width:100%; padding:14px 18px 18px; margin:0; flex:1; displ
     .workspace { grid-template-columns:minmax(0,1fr); gap:16px }
     .workspace[data-view=Play] .play-preview { min-height:60dvh }
     .workspace .panel { height:max(480px,75dvh) }
-    .project-bar small { display:none }
     main:has(.session) { padding:12px 12px 16px }
 }
 @media(max-width:540px) {

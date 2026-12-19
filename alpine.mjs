@@ -5,7 +5,7 @@ export async function alpine(page,project,win){
     const click=name=>page.getByRole('button',{name,exact:true}).click()
     const frame=page.frameLocator('iframe[title="Kern preview"]')
     async function ready(n){
-        await page.locator('.preview-stats').getByText('World r'+n+' ·',{exact:false}).waitFor()
+        await page.locator('.play-preview[data-revision="'+n+'"]').waitFor()
         await frame.locator('#play:enabled').waitFor()
         await page.locator('.studio[aria-busy=false]').waitFor()
         const {definition}=await project()

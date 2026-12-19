@@ -23,7 +23,7 @@ try{
         await frame.locator('#play').click()
         await page.keyboard.down('ArrowUp')
         try{await frame.getByText(/You won!.*3 \/ 3/).waitFor()}finally{await page.keyboard.up('ArrowUp')}
-        await page.getByText('Best score 3').waitFor()
+        await page.locator('.play-preview[data-best="3"]').waitFor()
         console.log('Won · 3/3')
     }
     await page.goto('http://127.0.0.1:5294/?local')

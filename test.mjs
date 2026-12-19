@@ -53,6 +53,12 @@ try {
     const fit = async () => {
         for (const width of [1280,768,390,320]) {
             await page.setViewportSize({width,height:800})
+            if (await page.locator('.intro').count()) {
+                const prompt = await page.locator('.intro .prompt').boundingBox()
+                const projects = await page.locator('.library .row').boundingBox()
+                assert.equal(prompt.x,projects.x)
+                assert.equal(prompt.width,projects.width)
+            }
             assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'overflow at '+width)
         }
     }
@@ -90,8 +96,11 @@ try {
     for(const label of ['Back to projects','Chats','History']) assert.equal(await nav.getByText(label,{exact:true}).count(),1)
     await page.locator('#idea').fill('Make it harder in the ocean')
     await page.locator('#idea').press('Enter')
-    const stats = page.locator('.preview-stats')
-    await stats.getByText(/Ocean · collect · Hard/).waitFor()
+    const checkGame = mode => page.waitForFunction(mode => {
+        const game = JSON.parse(localStorage['hoprift.studio.v1.user1'])[0]
+        return game.theme === 'Ocean' && game.mode === mode && game.difficulty === 'Hard'
+    },mode)
+    await checkGame('collect')
     await page.reload()
     await page.getByRole('log').getByText(/Ocean · collect · Hard/).waitFor()
     await checkPromptFocus()
@@ -109,9 +118,8 @@ try {
         await page.waitForTimeout(500)
         await page.screenshot({path:process.env.SESSION_PREVIEW,fullPage:true})
     }
-    await click('Phone preview')
-    assert((await page.locator('canvas').boundingBox()).width <= 390)
-    await click('Desktop preview')
+    assert.equal(await page.locator('.preview-controls button').count(),2)
+    assert.equal(await page.locator('.preview-stats, .project-bar small, .conversation small').count(),0)
     await click('Enter fullscreen')
     await click('Exit fullscreen')
     await page.locator('#idea').fill('Ocean '.repeat(300))
@@ -121,17 +129,17 @@ try {
         log.scrollHeight > log.clientHeight && log.scrollHeight - log.clientHeight - log.scrollTop < 2))
     assert(await page.locator('.prompt').evaluate(box => box.getBoundingClientRect().bottom < innerHeight))
     await click('Dodge spikes')
-    await stats.getByText(/Ocean · dodge · Hard/).waitFor()
+    await checkGame('dodge')
     await click('History')
     await click('Restore version 2')
-    await stats.getByText(/Ocean · collect · Hard/).waitFor()
+    await checkGame('collect')
     await page.getByText('Restored from v2').waitFor()
     await fit()
     await click('Sterne im Wald')
     await page.reload()
     await page.locator('.reference').waitFor()
     await page.getByRole('log').getByText('Dodge spikes').waitFor()
-    await stats.getByText(/Ocean · collect · Hard/).waitFor()
+    await checkGame('collect')
     await fit()
     await click('Settings')
     await page.getByLabel('Game title').fill('Orbit')
@@ -191,12 +199,15 @@ try {
             window.dispatchEvent(new MessageEvent('message',{source:windowRef,origin:url,data:{type:'player.start'}}))
         }
     },previewOrigin)
-    await stats.getByText('0 playtests').waitFor()
+    assert.equal(await page.evaluate(()=>JSON.parse(localStorage['hoprift.studio.v1.user1'])[0].runs),0)
+    await click('Edit')
+    await page.getByRole('log').waitFor()
+    assert.equal(await page.getByRole('button',{name:/^(60|90) seconds$/}).count(),0)
     await play.click({timeout:15000})
     await page.keyboard.down('ArrowUp')
     await player.getByText(/You won!.*3 \/ 3/).waitFor({timeout:12000})
     await page.keyboard.up('ArrowUp')
-    await stats.getByText('Best score 3').waitFor()
+    await page.locator('.play-preview[data-best="3"]').waitFor()
     await click('Restart preview')
     await play.waitFor()
     await player.getByText('60s · 0 / 3').waitFor()
@@ -234,7 +245,7 @@ try {
     code = 'user3'
     await page.reload()
     await click(/Previous game/)
-    await page.getByText(/Best score 12/).waitFor()
+    await page.locator('.play-preview[data-best="12"]').waitFor()
     await click('Settings')
     await click('Delete')
     await page.reload()

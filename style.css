@@ -161,7 +161,7 @@ header b { margin-right:auto }
 .mini svg { height:100%; width:auto; transform:translateX(-20%) }
 .sidebar .toggle,.scrim { display:none }
 .library { width:min(1100px,91%); margin:auto }
-.intro { max-width:860px; margin:clamp(10px,4vh,60px) auto clamp(48px,9vh,100px); text-align:center }
+.intro { margin:clamp(10px,4vh,60px) auto clamp(48px,9vh,100px); text-align:center }
 .intro h1 { margin-bottom:30px; font-size:clamp(32px,4vw,52px) }
 .empty { display:grid; justify-items:center; padding:26px; border:1px dashed var(--line); border-radius:18px; margin-top:22px; gap:10px; color:var(--muted) }
 .empty .loot { width:96px }

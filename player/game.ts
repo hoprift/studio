@@ -1,6 +1,6 @@
 import {init} from '@kern/runtime'
 import wasm from '@kern/runtime/wasm?url'
-import {createPreviewGame} from '../vendor/hoprift-sdk/game.js'
+import {createPreviewGame} from '../vendor/hoprift-sdk/game.ts'
 import {rules,type Definition} from './definition'
 
 export async function mount(id:string,def:Definition,signal:AbortSignal,

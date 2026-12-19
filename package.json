@@ -8,6 +8,7 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@types/node": "^24.19.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.187.0",
@@ -17,15 +18,18 @@
   },
   "private": true,
   "scripts": {
-    "build": "tsc -p . && vite build && vite build --config player.config.ts",
-    "dev": "node dev.mjs",
+    "typecheck": "tsc -p .",
+    "build": "npm run typecheck && vite build && vite build --config player.config.ts",
+    "dev": "node scripts/dev.ts",
+    "generate:course": "node --import ../agent-threejs-os/node_modules/tsx/dist/loader.mjs scripts/course.ts",
+    "generate:card": "node scripts/social-card.ts",
     "preview": "vite preview",
-    "test": "node test.mjs",
-    "dev:island": "node dev.mjs --island",
-    "test:island:account": "node island-account-test.mjs",
-    "test:bend": "node bend-test.mjs",
-    "test:world": "node world-test.mjs",
-    "test:island": "node island-test.mjs"
+    "test": "node tests/studio.test.ts",
+    "dev:island": "node scripts/dev.ts --island",
+    "test:island:account": "node tests/island-account.test.ts",
+    "test:bend": "node tests/bend.test.ts",
+    "test:world": "node tests/world.test.ts",
+    "test:island": "node tests/island.test.ts"
   },
   "type": "module",
   "name": "studio"

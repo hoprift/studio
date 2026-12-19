@@ -1,18 +1,17 @@
-export const palette = {
+const palette = {
     fir:'Pine', oak:'Oak', sakura:'Cherry', palm:'Palm', house:'House', stall:'Market',
     bench:'Bench', lamp:'Lamp', crate:'Crate', fence:'Fence', pot:'Planter', rail:'Rail',
     stand:'Stand', umbrella:'Parasol', fountain:'Fountain', wall:'Wall'
 }
-export type Kind=keyof typeof palette
-export type Point={x:number,z:number}
-export type Asset={id:string,revision:number,name:string}
-export type Entry=Asset & {category:string,tags:string[]}
-export type Item=Point & {kind:Kind|'asset',asset?:Asset,scale:number,angle:number,solid:boolean}
-export type Stroke=Point & {radius:number,height:number}
-export type Route={kind:'asphalt'|'dirt'|'footpath'|'cobble',width:number,points:Point[]}
+type Kind=keyof typeof palette
+type Point={x:number,z:number}
+type Asset={id:string,revision:number,name:string}
+type Item=Point & {kind:Kind|'asset',asset?:Asset,scale:number,angle:number,solid:boolean}
+type Stroke=Point & {radius:number,height:number}
+type Route={kind:'asphalt'|'dirt'|'footpath'|'cobble',width:number,points:Point[]}
 export type Layout={name:string,ground:'Snow'|'Grass'|'Sand',road:boolean,markers:Point[],items:Item[],
     width?:number,depth?:number,strokes?:Stroke[],water?:number,paths?:Route[],ordered?:boolean,target?:number}
-export function spaced(markers:Point[]){
+function spaced(markers:Point[]){
     return markers.every((m,i)=>markers.slice(0,i).every(p=>Math.hypot(m.x-p.x,m.z-p.z)>=4))
 }
 

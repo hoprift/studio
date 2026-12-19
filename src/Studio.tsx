@@ -305,14 +305,14 @@ export function Studio({user}:{user:Profile}) {
                     </>}
                 </div>
                 {current && (['Assets','Context','History'] as const).map(name=>
-                    <button key={name} aria-label={name} title={name} aria-current={tab===name} onClick={()=>open(id,name,selected)}>
+                    <button className="sidebar-tool" key={name} aria-label={name} title={name} aria-current={tab===name} onClick={()=>open(id,name,selected)}>
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                             {name==='History'?<path d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v5l3 2"/>:
                             name==='Assets'?<path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10"/>:
                             <path d="M5 3h14v18H5zM9 8h6m-6 4h6m-6 4h3"/>}
                         </svg><span>{name}</span>
                     </button>)}
-                <button aria-label="Settings" aria-current={tab==='Settings'} onClick={()=>open(current?.id,'Settings',selected)}>
+                <button className="sidebar-tool" aria-label="Settings" title="Settings" aria-current={tab==='Settings'} onClick={()=>open(current?.id,'Settings',selected)}>
                     <GearIcon/><span>Settings</span>
                 </button>
             </nav>

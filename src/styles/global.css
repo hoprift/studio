@@ -132,25 +132,25 @@ main { padding-block:clamp(32px,5vw,64px) 80px }
 .prompt { display:flex; flex-wrap:wrap; align-items:center; padding:16px; background:var(--surface); border:2px solid #55466f; border-radius:22px; cursor:text; box-shadow:0 12px 50px #864bff12 }
 .prompt:focus-within { outline:3px solid var(--purple) }
 .prompt textarea { font:inherit; font-size:18px; color:inherit; padding:5px; resize:none; width:100%; min-width:0; border:none; outline:none; background:none; margin-bottom:12px }
-.prompt button { font-weight:850; padding:10px 16px; border-radius:28px; display:flex; gap:5px; align-items:center }
-.prompt button[type=submit] { color:var(--ink); background:var(--purple); margin-left:auto }
-.prompt button:disabled { opacity:.65; cursor:default }
+button.prompt-action { font-weight:850; padding:10px 16px; border-radius:28px; display:flex; gap:5px; align-items:center }
+button.prompt-action[type=submit] { color:var(--ink); background:var(--purple); margin-left:auto }
+button.prompt-action:disabled { opacity:.65; cursor:default }
 .prompt .attach { border:1px solid #554f66; font-size:14px; padding:10px }
-.prompt button:enabled:hover { background:#cbb6ff; color:var(--ink) }
+button.prompt-action:enabled:hover { background:#cbb6ff; color:var(--ink) }
 ::placeholder { color:#aaa4bd; opacity:1 }
-.prompt span { font-size:20px; line-height:1 }
+button.prompt-action span { font-size:20px; line-height:1 }
 .references { width:100%; display:flex; gap:5px; margin-bottom:8px }
 .references button { padding:2px; border-radius:8px; background:var(--field) }
 .references img,.reference { width:44px; height:44px; object-fit:cover; border-radius:6px }
 .reference { display:block; width:100%; height:auto; max-width:180px; margin-bottom:8px }
 .compact textarea { font-size:15px; margin-bottom:2px }
-.compact .prompt button { padding:0; justify-content:center; width:36px; height:36px }
+.compact button.prompt-action { padding:0; justify-content:center; width:36px; height:36px }
 .compact .references button { width:auto; height:auto }
 .panel h2 { font-size:20px }
 @media(max-width:440px) {
     .prompt { padding:10px; border-radius:16px }
     .prompt textarea { font-size:16px }
-    .prompt .attach,.prompt button[type=submit] { padding:8px 6px; font-size:12px; gap:2px }
+    .prompt .attach,button.prompt-action[type=submit] { padding:8px 6px; font-size:12px; gap:2px }
 }
 :root { --bar:72px; --rail:clamp(210px,17vw,265px) }
 header { position:sticky; top:0; z-index:5; height:var(--bar) }

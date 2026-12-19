@@ -1,17 +1,15 @@
 .composer .prompt { gap:6px }
 .composer .prompt [role=alert] { width:100%; padding:8px 12px }
 
-.composer .composer-model { color:var(--muted); flex:0 1 auto; max-width:180px }
+.composer .composer-model { flex:0 1 auto; max-width:180px }
 .composer .prompt .stop-generation { margin-left:auto; background:#ffb6c4; color:var(--ink) }
 @media(max-width:500px) {
     .composer:not(.compact) .composer-model { order:1; flex-basis:100%; max-width:none }
     .composer.compact .prompt { gap:3px }
-    .composer.compact .prompt button.dropdown-trigger { font-size:12px; gap:3px; padding:0 8px }
 }
 
 .composer.compact { container-type:inline-size }
 @container (max-width:330px) {
     .composer.compact .prompt { gap:3px }
-    .composer.compact .prompt button.dropdown-trigger { font-size:12px; gap:3px; padding:0 8px }
     .composer.compact .composer-model { flex:1 1 0; max-width:132px }
 }

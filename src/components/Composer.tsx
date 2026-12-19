@@ -103,7 +103,7 @@ export function Composer({compact=false,onSend,generating,onStop,draft}:Props) {
             if (!busy && e.dataTransfer.files.length) add(Array.from(e.dataTransfer.files))
         }}>
             {!!refs.length && <div className="references">{refs.map(({src},i)=>
-                <button key={i} type="button" disabled={busy} aria-label={'Remove image '+(i+1)} onClick={()=>{
+                <button className="prompt-action" key={i} type="button" disabled={busy} aria-label={'Remove image '+(i+1)} onClick={()=>{
                     setRefs(refs.filter((_,index)=>index!==i))
                     setError('')
                 }}><img src={src} alt=""/>×</button>)}</div>}
@@ -127,7 +127,7 @@ export function Composer({compact=false,onSend,generating,onStop,draft}:Props) {
                 add(Array.from(e.target.files ?? []))
                 e.target.value=''
             }}/>
-            <button type="button" className="attach" disabled={busy || refs.length===3} aria-label="Add images" title="Add images to suggest a theme from their colors" onClick={()=>picker.current?.click()}>
+            <button type="button" className="prompt-action attach" disabled={busy || refs.length===3} aria-label="Add images" title="Add images to suggest a theme from their colors" onClick={()=>picker.current?.click()}>
                 <span>＋</span>{!compact && (loading ? 'Loading…' : 'Add context')}
             </button>
             {compact && <Dropdown label="Chat mode" disabled={busy} value={mode}
@@ -138,9 +138,9 @@ export function Composer({compact=false,onSend,generating,onStop,draft}:Props) {
                 title={model || (models.length?'Select model':'No AI models configured. Studio uses built-in rules.')}
                 onChange={setModel} options={[{value:'',label:'Local · 0 tokens'},
                     ...models.map(id=>({value:id,label:id+' · Requires Sandbox',disabled:true}))]}/>
-            {generating && onStop ? <button key="stop" className="stop-generation" type="button" title="Stop generation" aria-label="Stop generation" onClick={e=>{e.preventDefault(); onStop()}}>
+            {generating && onStop ? <button key="stop" className="prompt-action stop-generation" type="button" title="Stop generation" aria-label="Stop generation" onClick={e=>{e.preventDefault(); onStop()}}>
                 <span aria-hidden="true">■</span>{!compact && 'Stop'}
-            </button> : <button type="submit" disabled={!text.trim() || busy} aria-label={compact ? 'Send' : 'Create game'}>
+            </button> : <button className="prompt-action" type="submit" disabled={!text.trim() || busy} aria-label={compact ? 'Send' : 'Create game'}>
                 {!compact && 'Create game '}<span aria-hidden="true">↑</span>
             </button>}
         </div>

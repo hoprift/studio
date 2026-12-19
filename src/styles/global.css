@@ -1,3 +1,5 @@
+@import '@hoprift/components/theme.css';
+
 @font-face {
   font-family: 'Archivo Black';
   src: url('@fontsource/archivo-black/files/archivo-black-latin-400-normal.woff2');
@@ -11,21 +13,6 @@
   font-display: swap;
 }
 
-:root {
-    --ink:#161519;
-    --yellow:#ffdc39;
-    --purple:#a885ff;
-    color-scheme:dark;
-    --paper:#131219;
-    --surface:#211f2b;
-    --field:#17161f;
-    --line:#403b50;
-    --muted:#bbb6cd;
-    --text:#faf8ff;
-    --selected:#48356a;
-    --shadow:#0b0a10;
-    --display:'Archivo Black',sans-serif;
-}
 * { box-sizing:border-box }
 body { margin:0; color:var(--text); background:var(--paper); font:600 16px/1.45 'DM Sans Variable',sans-serif }
 button,input { font:inherit; color:inherit }
@@ -50,14 +37,6 @@ header b { background:var(--ink); color:white; padding:4px 11px; border-radius:9
 .profile:has(.player-avatar) { padding-left:5px }
 .profile span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 .profile:hover { background:var(--purple); color:var(--ink); box-shadow:3px 3px var(--ink) }
-.player-avatar {
-    display:grid; place-items:center; flex:none; width:30px; aspect-ratio:1;
-    background:var(--yellow); border-radius:50%; border:1px solid var(--ink); color:var(--ink)
-}
-.player-avatar[data-color=pink] { --yellow:#ff8baa }
-.player-avatar[data-color=mint] { --yellow:#89f4c4 }
-.player-avatar[data-color=violet] { --yellow:var(--purple) }
-.player-avatar svg { width:64%; height:64%; stroke-linecap:round }
 @media(max-width:380px) {
     .profile:has(.player-avatar) { padding-inline:3px 7px; gap:4px }
 }
@@ -72,7 +51,6 @@ main { padding-block:clamp(32px,5vw,64px) 80px }
 
 .back { font-weight:850 }
 .back:hover { text-decoration:underline }
-.game-icon { flex:none; filter:drop-shadow(0 2px 2px #09042155) }
 .projects-heading { font-size:clamp(24px,3vw,34px) }
 .tile {
     --accent:#ff988c;
@@ -156,15 +134,11 @@ button.prompt-action span { font-size:20px; line-height:1 }
 header { position:sticky; top:0; z-index:5; height:var(--bar) }
 header .shell { width:100%; padding:0 18px; min-height:100% }
 header b { margin-right:auto }
-.loot { display:block; flex:none; background:url('/pricing.png') 0 0 / 200% 200%; width:42px; aspect-ratio:1 }
-.rocket { background-position:100% 0 }
-.crown { background-position:0 100% }
-.coin { background-position:100% 100% }
 .balance { display:flex; align-items:center; gap:4px; background:#fff9ed; border:2px solid; padding:2px 12px 2px 4px; border-radius:28px; font-weight:950; position:relative }
 .balance .coin { width:34px }
 #usage { display:none; position:absolute; top:100%; right:0; width:270px; padding:12px; color:var(--text); background:var(--surface); border:1px solid var(--line); border-radius:18px; box-shadow:0 14px 36px #0006; font-size:14px }
 .balance:is(:hover,:focus) #usage { display:block }
-#usage span { display:flex; gap:8px; align-items:center; padding:5px 0 }
+#usage > span { display:flex; gap:8px; align-items:center; padding:5px 0 }
 #usage .loot,#usage .game-icon { width:40px }
 #usage strong { margin-left:auto }
 #usage span:nth-child(2) strong { text-transform:capitalize }

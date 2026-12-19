@@ -2,8 +2,8 @@ import { BuildActivity } from './components/BuildFeed'
 import {clearProjectData,contextFor,saveContext,type Activity,type Generation} from './lib/studioData'
 import type {Version} from './lib/model'
 import { DashboardHero } from './components/DashboardHero'
-import { GameIcon } from './components/GameIcon'
-import { DeleteDialog } from './components/DeleteDialog'
+import { GameIcon, SidebarIcon } from '@hoprift/components/icons/studio'
+import { DeleteDialog } from '@hoprift/components/studio'
 import {isIsland,isWorld} from '../player/definition'
 import {worldPrompt,islandPrompt,makeWorld,makeIsland} from './lib/island'
 import { useEffect, useRef, useState } from 'react'
@@ -13,7 +13,6 @@ import { Cover } from './components/Cover'
 import { Header } from './components/Header'
 import { StudioSkeleton } from './components/StudioSkeleton'
 import { Composer } from './components/Composer'
-import { SidebarIcon } from './components/SidebarIcon'
 import { Workspace, type Tab } from './components/Workspace'
 import { applyPrompt } from './lib/prompt'
 import { Store, copyTitle } from './lib/store'
@@ -259,7 +258,7 @@ export function Studio({user}:{user:Profile}) {
         }})}/>
     }
     return <>
-        {deletion && <DeleteDialog kind={deletion.kind} name={deletion.name} onCancel={()=>setDeletion(undefined)}
+        {deletion && <DeleteDialog kind={deletion.kind} detail={deletion.kind==='project'?' and all its chats and history':undefined} name={deletion.name} onCancel={()=>setDeletion(undefined)}
             onConfirm={()=>{setDeletion(undefined); deletion.run()}}/>}
         <Header account={user} runs={runs}>
             {current && <div className="project-title">

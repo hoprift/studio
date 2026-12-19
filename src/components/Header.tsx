@@ -1,6 +1,7 @@
-import { GameIcon } from './GameIcon'
+import { GameIcon, UsageIcon } from '@hoprift/components/icons/studio'
+import { PlatformIcon } from '@hoprift/components/icons/platform'
 import type { Profile } from '../lib/model'
-import { PlayerAvatar } from './PlayerAvatar'
+import { PlayerAvatar } from '@hoprift/components/studio'
 import { platform } from '../lib/session'
 
 const home = platform+'/'
@@ -15,11 +16,11 @@ export function Header({account,runs=0,children,loading}:{account?:Profile,runs?
             {children}
 
             {account && <a className="balance" href={home+'#pricing'} aria-label={number.format(account.credits)+' tokens, view pricing'} aria-describedby="usage">
-                <i className="loot coin"/>{number.format(account.credits)}
+                <PlatformIcon name="coin" className="loot coin"/>{number.format(account.credits)}
                 <span id="usage" role="tooltip">
-                    <span><i className="loot coin"/>Tokens left<strong>{number.format(account.credits)}</strong></span>
-                    <span>{art==='console'?<GameIcon/>:<i className={'loot '+art}/>}Plan<strong>{account.plan}</strong></span>
-                    <span><img className="game-icon" src="/usage.svg" width="40" height="40" alt=""/>Usage<strong>{number.format(runs)} {runs===1?'playtest':'playtests'}</strong></span>
+                    <span><PlatformIcon name="coin" className="loot coin"/>Tokens left<strong>{number.format(account.credits)}</strong></span>
+                    <span>{art==='console'?<GameIcon/>:<PlatformIcon name={art} className="loot"/>}Plan<strong>{account.plan}</strong></span>
+                    <span><UsageIcon/>Usage<strong>{number.format(runs)} {runs===1?'playtest':'playtests'}</strong></span>
                     <span>Local builds &amp; Ask<strong>0 tokens</strong></span>
                     <small>View plans ↗</small>
                 </span>

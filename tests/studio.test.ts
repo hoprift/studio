@@ -105,7 +105,12 @@ try {
     assert.equal(await page.getByText(/Try Switchback|Import local games/).count(),0)
     await page.locator('.balance').hover()
     await page.getByRole('tooltip').getByText('Creator').waitFor()
-    await page.locator('input[type=file]').setInputFiles('public/pricing.png')
+    const tooltip = page.getByRole('tooltip')
+    assert.deepEqual(await tooltip.locator('[data-art]').evaluateAll(icons=>icons.map(icon=>[
+        icon.getAttribute('data-art'), icon.clientWidth, icon.clientHeight, getComputedStyle(icon).backgroundImage !== 'none',
+    ])), [['coin',40,40,true],['rocket',40,40,true]])
+    await tooltip.locator('img').evaluate((icon: HTMLImageElement)=>icon.decode())
+    await page.locator('input[type=file]').setInputFiles('public/og.png')
     await page.locator('.references img').waitFor()
     await page.locator('#idea').fill('Sterne im Wald sammeln')
     await click('Create game')

@@ -9,7 +9,7 @@ Describe a game, try it in the live preview, then change the rules in chat. Stud
 ## Repository layout
 
 - [src/main.tsx](src/main.tsx) mounts React. [App](src/App.tsx) handles sign-in and [Studio](src/Studio.tsx) manages projects and navigation.
-- [src/components](src/components) contains the UI and component styles. Shared styles live in [src/styles](src/styles).
+- [src/components](src/components) contains Studio-specific UI and styles. The dropdown, delete dialog, player avatar, 3D icons and theme come from `@hoprift/components`. Edit them in the sibling `Components` repository and run `npm run sync -- Studio` there to refresh the vendored package and lockfile.
 - [src/lib](src/lib) handles project data, sessions, storage and prompts.
 - [player](player) is the isolated Vite app for the preview. It has its own entry point and public assets.
 - [scripts](scripts) contains development servers and asset generators. [tests](tests) contains the browser tests and fixtures.

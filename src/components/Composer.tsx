@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { GameConfig } from '../lib/model'
 import './composer.css'
-import {Dropdown} from './Dropdown'
+import {Dropdown} from '@hoprift/components/studio'
 
 type Reference = { src:string, rgb:number[], screenshot?:boolean }
 async function resize(file:File|string):Promise<Reference> {

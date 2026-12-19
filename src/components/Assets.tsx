@@ -6,7 +6,7 @@ import { request } from '../lib/session'
 import type { Store } from '../lib/store'
 import { getRender } from '../lib/studioData'
 import { Cover } from './Cover'
-import {Dropdown} from './Dropdown'
+import {Dropdown} from '@hoprift/components/studio'
 import './assets.css'
 
 type Props = {

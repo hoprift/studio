@@ -174,8 +174,6 @@ header b { margin-right:auto }
 .sidebar button { display:flex; align-items:center; gap:11px; height:42px; flex:none; padding:0 12px; width:100%; text-align:left; border-radius:11px; font-weight:750 }
 .sidebar button:hover,.entry:hover { background:#312c41 }
 .sidebar button[aria-current=true] { background:#392e50; color:#dac6ff }
-.sidebar .sidebar-tool { border:1px solid var(--line); padding:0 11px }
-.sidebar .sidebar-tool:is(:hover,[aria-current=true]) { border-color:var(--purple) }
 .sidebar .new { background:var(--purple); color:var(--ink); font-weight:900 }
 .sidebar .new:hover { background:#c7afff }
 .sidebar button span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }

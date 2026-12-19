@@ -1,8 +1,8 @@
-import type {Project} from './model'
+import type {Project,Turn} from './model'
 import type {Store} from './store'
 import {versionsOf} from './model'
 
-export type Generation={prompt:string,mode:'ask'|'build',model?:string}
+export type Generation={turn:Turn,started:number}
 export type Activity={steps:string[],started:number,ended?:number,error?:string,cancelled?:boolean,tokens?:number}
 
 function prefix(store:Store,p:Project) {

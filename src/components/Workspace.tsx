@@ -30,7 +30,7 @@ type Props = {
 }
 
 export type Tab = 'Chat'|'Settings'|'History'|'Play'|'Assets'|'Context'
-type Attempt = Generation & {thread:string, images?:string[], theme?:Project['theme']}
+type Attempt = ComposerOptions & {prompt:string,thread:string, images?:string[], theme?:Project['theme']}
 
 export function Workspace({store,project:p,tab,thread,onChat,onCreated,onChange,onDelete,onDuplicate,onStop,generating,activity}:Props) {
     const active = p.threads?.find(t=>t.id===thread)
@@ -91,14 +91,14 @@ export function Workspace({store,project:p,tab,thread,onChat,onCreated,onChange,
     },[p.title])
     async function send(prompt:string,images?:string[],theme?:Project['theme'],options?:ComposerOptions) {
         if(generating) return false
-        const generation:Generation = {prompt,mode:options?.mode ?? 'build',model:options?.model}
-        const request={...generation,images,theme,thread}
+        const started=performance.now()
+        const request:Attempt={prompt,mode:options?.mode ?? 'build',model:options?.model,images,theme,thread}
         setAttempt(request)
         const context=contextFor(store,p)
         const {config,turn} = applyPrompt(prompt,p,theme,context)
         const island=isIsland(p.definition)
         let lighting:{extra?:boolean,prompt:string}|undefined
-        if (generation.mode==='ask') {
+        if (request.mode==='ask') {
             turn.reply=answer(prompt,p,context)
         } else if (p.definition) {
             const seconds=Number(prompt.match(/\b(60|90)\b/)?.[1] ?? p.definition.seconds)
@@ -114,8 +114,9 @@ export function Workspace({store,project:p,tab,thread,onChat,onCreated,onChange,
                 turn.reply=(lighting?'Harbour updated':'No change')+' · '+(extra?'Four extra lanterns on the pier.':'Original six lanterns.')
             }
         }
-        const next = generation.mode==='ask' ? p : revise(p,config,prompt)
-        const turns = [...chat,{...turn,...generation,images,theme,tokens:0}]
+        const next = request.mode==='ask' ? p : revise(p,config,prompt)
+        const generation:Generation={started,turn:{...turn,mode:request.mode,model:request.model,images,theme,tokens:0}}
+        const turns = [...chat,generation.turn]
         if(thread==='new') {
             const fresh={id:crypto.randomUUID(),name:'New conversation',turns}
             const saved=await onChange({...next,threads:[fresh,...p.threads ?? []]},undefined,lighting,generation)

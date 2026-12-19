@@ -92,7 +92,9 @@ export function Studio({user}:{user:Profile}) {
             report({steps:[...activity.steps,label]})
         }
         function commit(){
-            step(generation?.mode==='ask'?'Save conversation':'Save project')
+            step(generation?.turn.mode==='ask'?'Save conversation':'Save project')
+            // Client processing ends at the save boundary. Kern measures its own work separately.
+            if(generation) generation.turn.clientProcessingMs=Math.min(3_600_000,Math.max(0,Math.round(performance.now()-generation.started)))
             stop.current=null
             setCanStop(false)
         }
@@ -100,8 +102,8 @@ export function Studio({user}:{user:Profile}) {
             if(generation){
                 stop.current=controller
                 setCanStop(true)
-                step(generation.mode==='ask'?'Read project details':'Interpret prompt')
-                if(generation.model) throw Error('This model requires a Sandbox connection.')
+                step(generation.turn.mode==='ask'?'Read project details':'Interpret prompt')
+                if(generation.turn.model) throw Error('This model requires a Sandbox connection.')
                 // Allow the browser to paint the pending request before starting work.
                 await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())))
                 controller.signal.throwIfAborted()
@@ -128,7 +130,7 @@ export function Studio({user}:{user:Profile}) {
         setRoute(route())
         setExpanded(false)
     }
-    function create(config:GameConfig & {playerMode:PlayerMode}, chat:Project['chat'] = []) {
+    function create(config:GameConfig & {playerMode:PlayerMode}, chat:NonNullable<Project['chat']>, started=performance.now()) {
         const {title,playerMode,theme,mode,difficulty,definition} = config
         const project = {title,playerMode,theme,mode,difficulty,definition,chat,id:crypto.randomUUID(),updated:Date.now(),runs:0,best:0}
         retryCreate.current=()=>create(config,chat)
@@ -158,7 +160,7 @@ export function Studio({user}:{user:Profile}) {
             const created=await store.save('create',project,undefined,island?'marea':world?{prompt}:undefined)
             loaded([created,...projects!])
             open(created.id,world||island?'Chat':created.definition?'Play':'Chat')
-        },{prompt:chat[0].prompt,mode:'build',model:chat[0].model})
+        },{turn:chat[0],started})
     }
     function duplicate(project:Project,version?:Version) {
         return write(async()=>{
@@ -344,8 +346,9 @@ export function Studio({user}:{user:Profile}) {
                     <DashboardHero value={playerMode} disabled={busy} onSelect={mode=>{setPlayerMode(mode); setJob(undefined); retryCreate.current=undefined}}/>
                     {job && !job.project && <BuildActivity activity={job.activity} onRetry={retryCreate.current}/>}
                     {playerMode && <Composer initialText={new URLSearchParams(location.search).get('prompt') ?? ''} generating={busy && !job?.project} onStop={canStop?()=>stop.current?.abort():undefined} onSend={(prompt,images,theme,options) => {
+                        const started=performance.now()
                         const {config,turn} = applyPrompt(prompt,undefined,theme,'',playerMode)
-                        return create({...config,playerMode},[{...turn,images,...options,theme,tokens:0}])
+                        return create({...config,playerMode},[{...turn,images,...options,theme,tokens:0}],started)
                     }}/>}
                 </div>
                 <h2 className="projects-heading">Projects ({projects.length})</h2>

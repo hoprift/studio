@@ -117,6 +117,11 @@ try {
     assert.equal(restored.versions![0].number,prior+1)
     assert.equal(restored.theme,original.theme)
     assert.equal(restored.chat!.length,5)
+    for(const {clientProcessingMs,tokens} of restored.chat!) {
+        assert(clientProcessingMs!==undefined && Number.isInteger(clientProcessingMs) && clientProcessingMs>0 && clientProcessingMs<=3_600_000)
+        assert.equal(tokens,0)
+    }
+    assert.equal(restored.chat![0].clientProcessingMs,original.chat![0].clientProcessingMs)
     await button('Duplicate version 2').click()
     await page.locator('header h1').filter({hasText:'(copy'}).waitFor()
     const [copy,source]=await projects()

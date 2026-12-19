@@ -68,6 +68,12 @@ Local projects use the browser key `hoprift.studio.v1.offline` and retain up to 
 
 Switching accounts cancels pending requests and clears the preview. The token button shows the plan and credit balance from `/api/me`. Editing costs no tokens. Usage counts play sessions across saved projects.
 
+## Optional Hoprift Ops timing
+
+New projects and Ask or Build turns store `clientProcessingMs` alongside the conversation. Studio measures elapsed time from submission to the save boundary, rounded to milliseconds and capped at one hour. Older turns can omit it. Local rules use zero model tokens. Selecting a model still requires a Sandbox connection.
+
+For account projects, enable ingestion on the Kern API. Kern can forward filtered prompt and reply text, image counts and timing to Ops. It measures the save separately and excludes network time. Local-only projects and attempts stopped before saving never reach that API. Delivery is best effort. Keep Ops credentials out of the Studio build.
+
 ## Build and test
 
 Stop the development servers before running the browser tests. They use Edge by default. Set `BRAVE_PATH` to another Chromium executable if needed.

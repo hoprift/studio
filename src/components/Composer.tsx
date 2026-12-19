@@ -36,6 +36,7 @@ const models = [...new Set((String(import.meta.env.VITE_STUDIO_MODELS ?? '')).sp
 export type ComposerOptions = {mode:'ask'|'build',model?:string}
 export type ComposerDraft = Partial<ComposerOptions> & {text?:string, images?:string[], screenshot?:string, asset?:string}
 type Props = {
+    initialText?:string
     compact?:boolean
     onSend:(text:string, images:string[]|undefined, theme:GameConfig['theme']|undefined, options:ComposerOptions)=>Promise<boolean>
     generating?:boolean
@@ -43,11 +44,11 @@ type Props = {
     draft?:ComposerDraft
 }
 
-export function Composer({compact=false,onSend,generating,onStop,draft}:Props) {
+export function Composer({initialText='',compact=false,onSend,generating,onStop,draft}:Props) {
     const [mode,setMode]=useState<ComposerOptions['mode']>('build')
     const [model,setModel]=useState('')
     const input=useRef<HTMLTextAreaElement>(null)
-    const [text,setText] = useState('')
+    const [text,setText] = useState(()=>initialText.slice(0,2000))
     const [refs,setRefs] = useState<Reference[]>([])
     const [loading,setLoading] = useState(false)
     const [sending,setSending] = useState(false)

@@ -30,6 +30,7 @@ try{
     await alpine(page,project,win)
     const click=(name:string)=>page.getByRole('button',{name,exact:true}).click()
     await click('Back to projects')
+    await page.getByRole('button',{name:'Singleplayer',exact:true}).click()
     await page.locator('#idea').fill('Erstelle eine leere Welt aus Sand ohne Straße.')
     await click('Create game')
     await frame.locator('#play:enabled').waitFor()

@@ -1,5 +1,14 @@
 import { validDefinition, type Definition } from '../../player/definition.ts'
+export type PlayerMode = 'singleplayer' | 'multiplayer'
+export const modeLabel = (mode?:PlayerMode)=>mode==='multiplayer'?'Multiplayer':'Singleplayer'
+// A multiplayer project has no approved room capacity in Studio.
+export function projectPlayers(playerMode:PlayerMode='singleplayer') {
+    return playerMode==='singleplayer' ? {playerMode,maxPlayers:1 as const} : {playerMode}
+}
+
 export type GameConfig = {
+    maxPlayers?:1
+    playerMode?:PlayerMode
     definition?:Definition
     title: string
     mode: 'collect' | 'dodge'
@@ -27,9 +36,9 @@ export type Profile = {code:string, name:string, credits:number, plan:string, st
 export const versionLimit = 20
 
 // Keep snapshots small even when a caller passes a whole Project as a config.
-function snapshot({title,mode,difficulty,theme,definition}:GameConfig):GameConfig {
+function snapshot({title,mode,difficulty,theme,definition,playerMode}:GameConfig):GameConfig {
     if (definition!==undefined && !validDefinition(definition)) throw Error('Invalid game definition')
-    return {title,mode,difficulty,theme,...(definition && {definition})}
+    return {...projectPlayers(playerMode),title,mode,difficulty,theme,...(definition && {definition})}
 }
 
 export function versionsOf(project:Project):Version[] {
@@ -39,7 +48,7 @@ export function versionsOf(project:Project):Version[] {
 }
 
 export function revise(project:Project, config:GameConfig, label:string):Project {
-    const next = snapshot(config)
+    const next = snapshot({...config,playerMode:project.playerMode})
     if (!!next.definition!==!!project.definition) throw Error('Cannot change game type')
     if (next.title === project.title && next.mode === project.mode &&
         next.difficulty === project.difficulty && next.theme === project.theme && next.definition?.seconds===project.definition?.seconds && next.definition?.pin.manifestHash===project.definition?.pin.manifestHash) return project
@@ -54,7 +63,7 @@ export function readProjects(key:string):Project[] {
 }
 
 function validConfig(config:GameConfig) {
-    return config && (config.definition===undefined || validDefinition(config.definition)) && typeof config.title === 'string' && ['collect','dodge'].includes(config.mode) &&
+    return config && (config.playerMode===undefined || config.playerMode==='singleplayer' || config.playerMode==='multiplayer') && (config.definition===undefined || validDefinition(config.definition)) && typeof config.title === 'string' && ['collect','dodge'].includes(config.mode) &&
         ['Easy','Normal','Hard'].includes(config.difficulty) && ['Sunset','Ocean','Forest'].includes(config.theme)
 }
 
@@ -83,5 +92,14 @@ export function parseProjects(raw:string):Project[] {
             Number.isSafeInteger(v?.number) && Number.isFinite(v.saved) &&
             typeof v.label === 'string' && validConfig(v.config) && !!p.definition===!!v.config.definition)))))
         throw Error('Invalid Studio project or definition')
+    for (const project of list) {
+        delete project.maxPlayers
+        Object.assign(project,projectPlayers(project.playerMode))
+        for (const {config} of project.versions ?? []) {
+            delete config.maxPlayers
+            Object.assign(config,projectPlayers(config.playerMode ?? project.playerMode))
+            if (config.playerMode!==project.playerMode) throw Error('Project player mode cannot change')
+        }
+    }
     return list
 }

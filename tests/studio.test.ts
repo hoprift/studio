@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
 import { serve } from '../scripts/dev.ts'
 import './course.test.ts'
+import './player-mode.test.ts'
 import { testServer, localBridge, switchback } from './server.test.ts'
 
 const site=process.env.STUDIO_URL || (process.env.TEST_BUILD?'https://studio.hoprift.ahsmus.com/':'')
@@ -86,6 +87,8 @@ try {
             input === document.activeElement && getComputedStyle(input).outlineStyle === 'none' &&
             getComputedStyle(input.parentElement!).outlineStyle === 'solid'))
     }
+    assert.equal(await page.locator('#idea').count(),0)
+    await click('Singleplayer')
     await fit()
     await checkPromptFocus()
     if (process.env.PREVIEW) {
@@ -334,6 +337,7 @@ try {
     await click('Back to projects')
     code = 'user2'
     await page.reload()
+    await click('Multiplayer')
     await page.locator('#idea').fill('Dodge spikes')
     await click('Create game')
     await click('Back to projects')
@@ -349,6 +353,7 @@ try {
     code = 'user3'
     await page.reload()
     await click(/Previous game/)
+    await page.locator('.project-title').getByText('Singleplayer').waitFor()
     await page.locator('.play-preview[data-best="12"]').waitFor()
     await click('Settings')
     await click('Delete')

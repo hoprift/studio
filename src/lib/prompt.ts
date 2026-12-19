@@ -1,4 +1,4 @@
-import type { GameConfig } from './model'
+import { projectPlayers, type GameConfig, type PlayerMode } from './model'
 
 const titles = {
     Sunset: { collect:'Sunset Stars', dodge:'Twilight Dash' },
@@ -33,7 +33,7 @@ function preferences(prompt:string, reference?:GameConfig["theme"]):Partial<Game
     return {theme,mode,difficulty,title}
 }
 
-export function applyPrompt(prompt:string, previous?:GameConfig, reference?:GameConfig["theme"], context='') {
+export function applyPrompt(prompt:string, previous?:GameConfig, reference?:GameConfig["theme"], context='', playerMode?:PlayerMode) {
     const requested=preferences(prompt,reference)
     const defaults=preferences(context)
     const theme=requested.theme ?? defaults.theme
@@ -41,6 +41,7 @@ export function applyPrompt(prompt:string, previous?:GameConfig, reference?:Game
     const mode=requested.mode ?? defaults.mode
     const title=requested.title
     const config:GameConfig = {
+        ...projectPlayers(previous ? previous.playerMode : playerMode),
         theme:theme ?? previous?.theme ?? 'Sunset',
         mode:mode ?? previous?.mode ?? 'collect',
         difficulty:difficulty ?? previous?.difficulty ?? 'Normal',

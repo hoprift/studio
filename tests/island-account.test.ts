@@ -114,6 +114,7 @@ try{
     browser=await launch({channel:'msedge'})
     let user=await login(owner,'sign-up/email')
     await page.goto(studio)
+    await page.getByRole('button',{name:'Singleplayer',exact:true}).click()
     await page.locator('#idea').fill('Erstelle eine Insel mit einem Dorf und Hafen.')
     await click('Create game')
     await ready(1)

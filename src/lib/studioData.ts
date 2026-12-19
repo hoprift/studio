@@ -18,6 +18,8 @@ export function saveContext(store:Store,p:Project,value:string) {
 }
 
 export function answer(prompt:string,p:Project,context:string) {
+    if(/multiplayer|singleplayer|mehrspieler|einzelspieler|player mode|spielermodus/i.test(prompt))
+        return p.playerMode==='multiplayer' ? 'Multiplayer project. This preview supports one player only.' : 'Singleplayer project. The player mode is fixed.'
     if(/context|instruction|kontext|vorgaben/i.test(prompt)) return context || 'No project instructions yet. Add them in Context.'
     if(/token|cost|kosten/i.test(prompt)) return 'Local rules use 0 tokens. Your balance is shown in the header.'
     if(/version|checkpoint/i.test(prompt)) return 'Current version '+versionsOf(p)[0].number+'. Open History to play, duplicate or restore a checkpoint.'

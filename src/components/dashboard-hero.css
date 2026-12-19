@@ -19,7 +19,21 @@
     background:radial-gradient(#b893ff50 1px,transparent 1.5px) center / 18px 18px;
     mask-image:radial-gradient(ellipse at center,transparent 26%,black 47%,transparent 71%);
 }
-.dashboard-hero + form { position:relative }
+.intro .composer,.player-mode { position:relative }
+.player-mode { display:flex; justify-content:center; gap:8px }
+.player-mode button {
+    background:#282332;
+    color:white;
+    border:2px solid #ffffff38;
+    border-radius:14px;
+    padding:12px clamp(8px,2vw,24px);
+    font-size:clamp(14px,2vw,17px);
+    font-weight:700;
+}
+.player-mode button:hover { border-color:var(--yellow) }
+.player-mode button[aria-pressed=true] { background:var(--yellow); color:#18151e }
+.player-mode + .note { margin:12px 0 20px }
+.project-title small { display:block; font-size:11px; line-height:1.15 }
 .intro .dashboard-hero h1 {
     font-size:clamp(28px,5.6cqw,60px);
     margin:0;

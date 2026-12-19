@@ -8,7 +8,7 @@ import {isIsland,isWorld} from '../player/definition'
 import {worldPrompt,islandPrompt,makeWorld,makeIsland} from './lib/island'
 import { useEffect, useRef, useState } from 'react'
 import { platform } from './lib/session'
-import { revise, versionsOf, type Profile, type GameConfig, type Project } from './lib/model'
+import { modeLabel, type PlayerMode, revise, versionsOf, type Profile, type GameConfig, type Project } from './lib/model'
 import { Cover } from './components/Cover'
 import { Header } from './components/Header'
 import { StudioSkeleton } from './components/StudioSkeleton'
@@ -32,6 +32,7 @@ function route() {
 }
 
 export function Studio({user}:{user:Profile}) {
+    const [playerMode,setPlayerMode]=useState<PlayerMode>()
     const [store]=useState(()=>new Store(user.code,user.studioApi===1))
     const [projects,setProjects] = useState<Project[] | null>(null)
     const live=useRef(true)
@@ -47,7 +48,7 @@ export function Studio({user}:{user:Profile}) {
     const [popup,setPopup]=useState<Popup>()
     const [deletion,setDeletion]=useState<{kind:'project'|'chat',name:string,run:()=>void}>()
     useEffect(() => {
-        function navigate() { setDeletion(undefined); setPopup(undefined); setRoute(route()); setExpanded(false) }
+        function navigate() { setPlayerMode(undefined); setDeletion(undefined); setPopup(undefined); setRoute(route()); setExpanded(false) }
         window.addEventListener('popstate',navigate)
         return () => window.removeEventListener('popstate',navigate)
     },[])
@@ -122,13 +123,14 @@ export function Studio({user}:{user:Profile}) {
     }
     function open(id?:string,tab:Tab='Chat',thread='') {
         if (!live.current) return
+        setPlayerMode(undefined)
         history.pushState({tab,thread},'',id ? '/project/'+encodeURIComponent(id) : (import.meta.env.DEV && user.code==='offline' ? '/?local' : '/'))
         setRoute(route())
         setExpanded(false)
     }
-    function create(config:GameConfig, chat:Project['chat'] = []) {
-        const {title,theme,mode,difficulty,definition} = config
-        const project = {title,theme,mode,difficulty,definition,chat,id:crypto.randomUUID(),updated:Date.now(),runs:0,best:0}
+    function create(config:GameConfig & {playerMode:PlayerMode}, chat:Project['chat'] = []) {
+        const {title,playerMode,theme,mode,difficulty,definition} = config
+        const project = {title,playerMode,theme,mode,difficulty,definition,chat,id:crypto.randomUUID(),updated:Date.now(),runs:0,best:0}
         retryCreate.current=()=>create(config,chat)
         return write(async(step,commit)=>{
             const prompt=chat[0]?.prompt
@@ -163,8 +165,8 @@ export function Studio({user}:{user:Profile}) {
             const source=version ? {...project,...version.config,id:project.id} : project
             const historic=store.remote && version && version.number!==project.version
             if(historic && (isIsland(source.definition)||isWorld(source.definition))) throw Error('Restore this course before duplicating it.')
-            const {title,theme,mode,difficulty,definition}=source
-            let copy=historic ? await store.save('create',{id:crypto.randomUUID(),title:copyTitle(title,projects!),theme,mode,difficulty,definition,runs:0,best:0,updated:Date.now(),chat:[]})
+            const {title,playerMode,theme,mode,difficulty,definition}=source
+            let copy=historic ? await store.save('create',{id:crypto.randomUUID(),title:copyTitle(title,projects!),playerMode,theme,mode,difficulty,definition,runs:0,best:0,updated:Date.now(),chat:[]})
                 : await store.save('duplicate',source)
             if(store.remote) {
                 const title=copyTitle(source.title,projects!)
@@ -262,7 +264,10 @@ export function Studio({user}:{user:Profile}) {
         <Header account={user} runs={runs}>
             {current && <div className="project-title">
                 <GameIcon {...current}/>
-                <h1 title={current.title}>{current.title}</h1>
+                <div style={{minWidth:0}}>
+                    <h1 title={current.title}>{current.title}</h1>
+                    <small>{modeLabel(current.playerMode)}{current.playerMode==='multiplayer' && ' · Solo preview'}</small>
+                </div>
                 {tab==='Play' && <button className="copy-game" onClick={()=>open(id,'Chat',selected)}>
                     {isWorld(current.definition)||isIsland(current.definition)?'Chat':'Edit'}
                 </button>}
@@ -276,7 +281,7 @@ export function Studio({user}:{user:Profile}) {
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
                     <span>Back to projects</span>
                 </button> :
-                    <button className="new" aria-label="Build a new game" onClick={()=>{open(); requestAnimationFrame(()=>document.getElementById('idea')?.focus())}}>＋ <span>New game</span></button>}
+                    <button className="new" aria-label="Build a new game" onClick={()=>{open(); requestAnimationFrame(()=>document.querySelector<HTMLButtonElement>('.player-mode button')?.focus())}}>＋ <span>New game</span></button>}
                 <div className="lists">
                     {current ? <>
                         <h3>Chats</h3>
@@ -336,12 +341,12 @@ export function Studio({user}:{user:Profile}) {
                     {projects.map(p=><button className="entry" key={p.id} onClick={()=>open(p.id,'Settings')}>{p.title} →</button>)}
                 </> : <>
                 <div className="intro">
-                    <DashboardHero/>
+                    <DashboardHero value={playerMode} disabled={busy} onSelect={mode=>{setPlayerMode(mode); setJob(undefined); retryCreate.current=undefined}}/>
                     {job && !job.project && <BuildActivity activity={job.activity} onRetry={retryCreate.current}/>}
-                    <Composer generating={busy && !job?.project} onStop={canStop?()=>stop.current?.abort():undefined} onSend={(prompt,images,theme,options) => {
-                        const {config,turn} = applyPrompt(prompt,undefined,theme)
-                        return create(config,[{...turn,images,...options,theme,tokens:0}])
-                    }}/>
+                    {playerMode && <Composer initialText={new URLSearchParams(location.search).get('prompt') ?? ''} generating={busy && !job?.project} onStop={canStop?()=>stop.current?.abort():undefined} onSend={(prompt,images,theme,options) => {
+                        const {config,turn} = applyPrompt(prompt,undefined,theme,'',playerMode)
+                        return create({...config,playerMode},[{...turn,images,...options,theme,tokens:0}])
+                    }}/>}
                 </div>
                 <h2 className="projects-heading">Projects ({projects.length})</h2>
                 {!projects.length && <div className="empty"><GameIcon/>Your games will appear here.</div>}
@@ -352,7 +357,7 @@ export function Studio({user}:{user:Profile}) {
                             <GameIcon {...p}/>
                             <div>
                                 <h3><button className="open-project" onClick={()=>open(p.id)}>{p.title}</button></h3>
-                                <span>{p.definition?'Kern course':p.mode} · {p.runs} {p.runs === 1 ? "playtest" : "playtests"}</span>
+                                <span>{modeLabel(p.playerMode)} · {p.definition?'Kern course':p.mode} · {p.runs} {p.runs === 1 ? "playtest" : "playtests"}</span>
                             </div>
                         </div>
                         <button className="play-project" onClick={()=>open(p.id,'Play')}>

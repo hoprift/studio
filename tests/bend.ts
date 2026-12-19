@@ -11,6 +11,7 @@ export async function bend(page:Page,project:()=>Promise<WorldProject>){
     const frame=page.frameLocator('iframe[title="Kern preview"]')
     const shots=process.env.STUDIO_SHOTS
     const shot=async (n:string)=>{if(shots)await page.screenshot({path:join(shots,'bend-'+n+'.png')})}
+    await page.getByRole('button',{name:'Singleplayer',exact:true}).click()
     await page.locator('#idea').waitFor()
     const editor=page.getByRole('button',{name:/New world|Edit world|Build Marea|Load Copper|Load Frostpine|3D view/})
     assert.equal(await editor.count(),0)

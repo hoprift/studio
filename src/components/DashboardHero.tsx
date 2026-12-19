@@ -1,7 +1,12 @@
 import './dashboard-hero.css'
 
-export function DashboardHero() {
-    return <div className="dashboard-hero">
+import {modeLabel,type PlayerMode} from '../lib/model'
+
+type Props={value?:PlayerMode,disabled:boolean,onSelect:(mode:PlayerMode)=>void}
+
+export function DashboardHero({value,disabled,onSelect}:Props) {
+    return <>
+    <div className="dashboard-hero">
         <div className="hop-orbit" aria-hidden="true">
             <svg viewBox="0 0 240 180" fill="none">
                 <ellipse cx="120" cy="106" rx="118" ry="31" transform="rotate(-21 120 106)" stroke="#c79fff" strokeWidth="1.5"/>
@@ -15,4 +20,13 @@ export function DashboardHero() {
         </div>
         <h1>Build a new <span>game</span></h1>
     </div>
+    <div className="player-mode" role="group" aria-label="Player mode">
+        {(['singleplayer','multiplayer'] as const).map(mode=>
+            <button type="button" key={mode} disabled={disabled} aria-pressed={value===mode}
+                onClick={()=>onSelect(mode)}>{modeLabel(mode)}</button>)}
+    </div>
+    <p className="note">{value==='multiplayer'
+        ? 'Solo preview only. Online play is unavailable.'
+        : value ? 'One player. This choice is fixed after creation.' : 'Choose a player mode to start. This choice is fixed after creation.'}</p>
+    </>
 }

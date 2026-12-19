@@ -6,6 +6,7 @@ import {rules,type Definition} from './definition'
 export async function mount(id:string,def:Definition,signal:AbortSignal,
     send:(type:string,score?:number)=>void, fail:()=>void,files?:Record<string,string>,onRender?:(url:string)=>void) {
     signal.throwIfAborted()
+    // Project intent never grants room access. This runtime simulates one local player.
     const sdk=createCreatorGame({
         id,version:String(def.pin.world.revision),maxPlayers:1,minSdk:'1.4.0',permissions:['storage']
     })

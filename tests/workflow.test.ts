@@ -20,7 +20,11 @@ try {
         await input.press('Enter')
     }
     const turns=page.locator('.turn-actions')
-    await page.goto('http://127.0.0.1:5694/?local')
+    await page.goto('http://127.0.0.1:5694/?local&prompt=Collect%20stars')
+    await button('Multiplayer').waitFor()
+    assert.equal(await input.count(),0)
+    await button('Multiplayer').click()
+    assert.equal(await input.inputValue(),'Collect stars')
     const model=page.getByLabel('Model',{exact:true})
     assert.match(await model.innerText(),/0 tokens/)
     await model.click()
@@ -30,6 +34,7 @@ try {
     await turns.first().waitFor()
     const original=(await projects())[0]
     await button('Context').click()
+    assert.equal(original.playerMode,'multiplayer')
     const instructions=page.getByLabel('Project instructions')
     await instructions.fill('Forest, Hard')
     await button('Save context').click()
@@ -116,6 +121,11 @@ try {
     await page.locator('header h1').filter({hasText:'(copy'}).waitFor()
     const [copy,source]=await projects()
     assert.equal(copy.mode,built.mode)
+    for (const project of [built,restored,source,copy]) {
+        assert.equal(project.playerMode,'multiplayer')
+        assert.equal(project.maxPlayers,undefined)
+        assert(project.versions?.every(v=>v.config.playerMode==='multiplayer') ?? true)
+    }
     assert.equal(copy.theme,built.theme)
     assert.equal(copy.chat?.length,0)
     assert.equal(source.id,original.id)
@@ -131,6 +141,7 @@ try {
         await route.fulfill({status:400,json:{error:'Late response'}})
     })
     const started=page.waitForRequest('**/__studio/island')
+    await button('Singleplayer').click()
     await submit('Build an island with a village and harbor')
     await started
     try { await button('Stop generation').first().click() }

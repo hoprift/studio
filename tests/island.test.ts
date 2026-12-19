@@ -37,6 +37,7 @@ try{
     }
     await page.goto('http://127.0.0.1:5294/?local')
     assert.equal(await page.getByRole('button',{name:'Build Marea island'}).count(),0)
+    await page.getByRole('button',{name:'Singleplayer',exact:true}).click()
     await page.locator('#idea').fill('Erstelle eine kleine Insel mit einem Dorf, einem Hafen, Laternen, einem Spawnpunkt und drei Zielmarkern.')
     await click('Create game')
     const first=await ready(1)

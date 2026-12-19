@@ -1,6 +1,6 @@
 import {makeWorld,makeIsland} from './island'
 import {isIsland,isWorld} from '../../player/definition'
-import {parseProjects,readProjects,versionsOf,type Project,type Version} from './model'
+import {projectPlayers,parseProjects,readProjects,versionsOf,type Project,type Version} from './model'
 import {request} from './session'
 
 function remoteProject(value:unknown,id?:string) {
@@ -40,7 +40,7 @@ export class Store {
         if (!Array.isArray(versions) || !versions.length) throw Error('No versions available')
         return versions.map(({project,version,saved})=>{
             const config=remoteProject(project,p.id)
-            if (version!==config.version || !Number.isFinite(saved)) throw Error('Invalid version')
+            if (config.playerMode!==p.playerMode || version!==config.version || !Number.isFinite(saved)) throw Error('Invalid version')
             return {number:version,saved,config,label:'Saved project'}
         })
     }
@@ -51,10 +51,12 @@ export class Store {
         const newId=crypto.randomUUID()
         if (!this.remote) {
             const all=readProjects(this.key)
+            const existing=all.find(item=>item.id===id)
+            if (existing && existing.playerMode!==project.playerMode) throw Error('Project player mode cannot change')
             const rest=all.filter(item=>item.id!==id)
             if (action==='duplicate') {
-                const {title,mode,difficulty,theme,definition}=project
-                const copy={id:newId,title:copyTitle(title,all),mode,difficulty,theme,definition,
+                const {title,playerMode,mode,difficulty,theme,definition}=project
+                const copy={id:newId,title:copyTitle(title,all),...projectPlayers(playerMode),mode,difficulty,theme,definition,
                     updated:Date.now(),runs:0,best:0,chat:[]}
                 if(isWorld(definition)) copy.definition={...await makeWorld(newId,definition.layout),seconds:definition.seconds}
                 if(isIsland(definition)) copy.definition={...await makeIsland(newId,definition.extra),seconds:definition.seconds}
@@ -74,6 +76,8 @@ export class Store {
         }[action]
         const data=await request(this.code,action,payload)
         if (action==='delete' && data.ok===true) return p
-        return remoteProject(data.project,action==='duplicate' ? newId : id)
+        const saved=remoteProject(data.project,action==='duplicate' ? newId : id)
+        if (saved.playerMode!==project.playerMode) throw Error('Cloud returned a different player mode. Reload to check the saved project.')
+        return saved
     }
 }

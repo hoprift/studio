@@ -9,7 +9,7 @@ import {build} from 'vite'
 type Row = {project:Project,version:number,saved:number}
 type FixtureRequest = {action:string,requestId:string,payload:{id?:string,newId?:string,version?:number,baseVersion?:number,project?:Project}}
 
-export const switchback={id:crypto.randomUUID(),title:'Switchback',mode:'collect',difficulty:'Normal',
+export const switchback={id:crypto.randomUUID(),title:'Switchback',playerMode:'singleplayer',mode:'collect',difficulty:'Normal',
     theme:'Ocean',definition:course,runs:0,best:0,updated:Date.now(),chat:[]} satisfies Project
 
 export const localBridge=`<script>
@@ -114,6 +114,7 @@ async function exercise(browser:Browser,api?:TestApi) {
     await a.getByText('Projects (0)').waitFor()
     assert.equal(await a.getByText(/Import local games/).count(),0)
     assert.deepEqual(await a.evaluate(key=>JSON.parse(localStorage[key]),key),[original])
+    await a.getByRole('button',{name:'Multiplayer',exact:true}).click()
     await a.locator('#idea').fill('Collect stars')
     await click(a,'Create game')
     await click(a,'Back to projects')
@@ -124,6 +125,7 @@ async function exercise(browser:Browser,api?:TestApi) {
         assert.ok(response.ok, String(response.status))
     } else await handle('a',{action:'create',requestId,payload:{project:switchback}})
     await a.reload()
+    await a.locator('.tile').filter({hasText:'Multiplayer'}).waitFor()
     await a.locator('nav').getByRole('button',{name:'Switchback'}).click()
     await a.locator('.workspace').waitFor()
     const url=a.url()

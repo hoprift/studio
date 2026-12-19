@@ -3,7 +3,7 @@ import './styles/global.css'
 import { App } from './App'
 
 if (import.meta.env.DEV && location.pathname==='/') {
-    if (location.search==='?local') sessionStorage.setItem('studio.offline','1')
+    if (new URLSearchParams(location.search).has('local')) sessionStorage.setItem('studio.offline','1')
     else sessionStorage.removeItem('studio.offline')
 }
 if (import.meta.env.PROD && location.hostname.endsWith('.vercel.app')) {

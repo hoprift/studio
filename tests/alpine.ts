@@ -19,6 +19,7 @@ export async function alpine(page:Page,project:()=>Promise<WorldProject>,win:()=
         console.log('Frostpine',n,definition.layout.items.length,definition.pin.manifestHash)
         return definition
     }
+    await page.getByRole('button',{name:'Singleplayer',exact:true}).click()
     await page.locator('#idea').fill('Erstelle einen verschneiten Bergpass mit Tannen und drei Toren.')
     await click('Create game')
     const first=await ready(1)

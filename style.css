@@ -133,8 +133,6 @@ input[type=search] { background:var(--field); border:2px solid var(--line); bord
 header { position:sticky; top:0; z-index:5; height:var(--bar) }
 header .shell { width:100%; padding:0 18px; min-height:100% }
 header b { margin-right:auto }
-.play-link { white-space:nowrap; font-weight:900; padding:8px 4px }
-.play-link:hover { text-decoration:underline }
 .loot { display:block; flex:none; background:url('/pricing.png') 0 0 / 200% 200%; width:42px; aspect-ratio:1 }
 .rocket { background-position:100% 0 }
 .crown { background-position:0 100% }
@@ -192,7 +190,6 @@ header b { margin-right:auto }
     #usage { right:8px; top:80% }
     .balance .coin { width:27px }
     header b { padding:3px 5px; font-size:11px }
-    .play-link { font-size:13px; padding:5px 0 }
     .logo { font-size:19px; gap:2px }
     .logo svg { width:23px }
     .row input { min-width:0 }
@@ -201,5 +198,4 @@ header b { margin-right:auto }
     .logo { font-size:16px }
     .logo svg { display:none }
     header .shell { gap:4px; padding:0 5px }
-    .play-link { font-size:11px }
 }

@@ -32,7 +32,7 @@ export class Store {
             return {number:version,saved,config,label:'Saved project'}
         })
     }
-    async save(action:'create'|'update'|'duplicate'|'restore'|'delete',p:Project,version?:number,receipt?:string) {
+    async save(action:'create'|'update'|'duplicate'|'restore'|'delete',p:Project,version?:number) {
         // Normalize optional fields before crossing the JSON-only account bridge.
         const [project]=parseProjects(JSON.stringify([p]))
         const id=p.id
@@ -57,24 +57,8 @@ export class Store {
             create:{project},update:{...base,project},duplicate:{...base,newId},
             restore:{...base,version},delete:base
         }[action]
-        const data=await request(this.code,action,payload,receipt)
+        const data=await request(this.code,action,payload)
         if (action==='delete' && data.ok===true) return p
         return remoteProject(data.project,action==='duplicate' ? newId : id)
-    }
-    private receipt(id:string) {return this.key+'.import.'+encodeURIComponent(id)}
-    candidates(projects:Project[]) {
-        if (!this.remote) return []
-        return readProjects(this.key).filter(p=>!projects.some(q=>q.id===p.id) &&
-            localStorage.getItem(this.receipt(p.id))!=='done')
-    }
-    async importLocal(local:Project[]) {
-        for(const p of local) {
-            const key=this.receipt(p.id)
-            const receipt=localStorage.getItem(key) ?? crypto.randomUUID()
-            if (receipt==='done') continue
-            localStorage.setItem(key,receipt)
-            await this.save('create',p,undefined,receipt)
-            localStorage.setItem(key,'done')
-        }
     }
 }

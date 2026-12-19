@@ -1,4 +1,9 @@
 import assert from 'node:assert/strict'
+import {course} from './player/definition.ts'
+
+export const switchback={id:crypto.randomUUID(),title:'Switchback',mode:'collect',difficulty:'Normal',
+    theme:'Ocean',definition:course,runs:0,best:0,updated:Date.now(),chat:[]}
+
 import {build} from 'vite'
 
 export const localBridge=`<script>
@@ -98,13 +103,19 @@ async function exercise(browser,api) {
     const a=await profile(account,true)
     const click=(page,name)=>page.getByRole('button',{name}).first().click()
     await a.getByText('Projects (0)').waitFor()
-    await click(a,'Import local games')
-    await a.getByText('Projects (1)').waitFor()
-    await a.reload()
-    await a.getByText('Projects (1)').waitFor()
     assert.equal(await a.getByText(/Import local games/).count(),0)
     assert.deepEqual(await a.evaluate(key=>JSON.parse(localStorage[key]),key),[original])
-    await click(a,'Try Switchback')
+    await a.locator('#idea').fill('Collect stars')
+    await click(a,'Create game')
+    await click(a,'Back to projects')
+    const requestId=crypto.randomUUID()
+    if(api) {
+        const response=await fetch(api.base+path,{method:'POST',headers:headers('a'),
+            body:JSON.stringify({requestId,project:switchback})})
+        assert.ok(response.ok, String(response.status))
+    } else await handle('a',{action:'create',requestId,payload:{project:switchback}})
+    await a.reload()
+    await a.locator('nav').getByRole('button',{name:'Switchback'}).click()
     await a.locator('.workspace').waitFor()
     const url=a.url()
     const b=await profile({user:'a'})

@@ -25,7 +25,5 @@ export function Header({account,runs=0}:{account?:Profile,runs?:number}) {
                 {account && <PlayerAvatar code={account.code}/>}
                 <span>{account ? account.name : 'Profile'}</span>
             </a>
-
-            <a className="play-link" href={home+'#games'}>▶ Play</a>
         </div></header>
 }

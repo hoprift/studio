@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { platform, watchProfile } from './session'
-import { type Version, type Profile, type GameConfig, type Project } from './model'
+import { type Profile, type GameConfig, type Project } from './model'
 import './style.css'
 import { Cover } from './Cover'
 import { Header } from './Header'
@@ -10,7 +10,6 @@ import { Icon, Workspace, type Tab } from './Workspace'
 import { applyPrompt } from './prompt'
 
 import { Store } from './store'
-import { course } from './player/definition'
 
 const home = platform + '/'
 function route() {
@@ -23,27 +22,9 @@ function route() {
         tab:(history.state?.tab ?? 'Chat') as Tab, thread:String(history.state?.thread ?? '')}
 }
 
-function LibraryHistory({store,projects,select}:{store:Store,projects:Project[],select:(id:string)=>void}) {
-    const [rows,setRows]=useState<{p:Project,v:Version}[]>([])
-    const [error,setError]=useState('')
-    useEffect(()=>{
-        let live=true
-        Promise.all(projects.map(async p=>(await store.versions(p)).map(v=>({p,v})))).then(groups=>{
-            if(live) setRows(groups.flat().sort((a,b)=>b.v.saved-a.v.saved))
-        },e=>{if(live) setError(e.message)})
-        return ()=>{live=false}
-    },[store,projects])
-    if(error) return <p role="alert">{error}</p>
-    return rows.map(({p,v})=>
-        <button className="entry" key={p.id+':'+v.number} onClick={()=>select(p.id)}>
-            {p.title} · v{v.number} · {v.label}<small>{new Date(v.saved).toLocaleString()}</small>
-        </button>)
-}
-
 function Studio({user}:{user:Profile}) {
     const [store]=useState(()=>new Store(user.code,user.studioApi===1))
     const [projects,setProjects] = useState<Project[] | null>(null)
-    const [local,setLocal]=useState<Project[]>([])
     const live=useRef(true)
     const saving=useRef(false)
     const [busy,setBusy]=useState(false)
@@ -59,8 +40,6 @@ function Studio({user}:{user:Profile}) {
     function loaded(items:Project[]) {
         if (!live.current) return
         setProjects(items)
-        try {setLocal(store.candidates(items))}
-        catch {setError('Local games could not be read. Browser data was left intact.')}
     }
     useEffect(()=>{
         live.current=true
@@ -142,9 +121,13 @@ function Studio({user}:{user:Profile}) {
             {expanded && <button className="scrim" aria-label="Close navigation" onClick={()=>setExpanded(false)}/>}
             <nav className="sidebar" data-expanded={expanded} aria-label="Studio">
                 <button className="toggle" aria-expanded={expanded} aria-label="Toggle navigation" onClick={()=>setExpanded(!expanded)}>☰</button>
-                <button className="new" aria-label="Build a new game" onClick={()=>{open(); requestAnimationFrame(()=>document.getElementById('idea')?.focus())}}>＋ <span>New game</span></button>
+                {current ? <button aria-label="Back to projects" title="Back to projects" onClick={()=>open()}>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+                    <span>Back to projects</span>
+                </button> :
+                    <button className="new" aria-label="Build a new game" onClick={()=>{open(); requestAnimationFrame(()=>document.getElementById('idea')?.focus())}}>＋ <span>New game</span></button>}
                 <div className="lists">
-                    {current && <>
+                    {current ? <>
                         <h3>Chats</h3>
                         <button aria-label="New chat" onClick={newChat}>＋ <span>New chat</span></button>
                         {threads.map(t=>{
@@ -152,16 +135,19 @@ function Studio({user}:{user:Profile}) {
                             return <button key={t.id} title={name} aria-label={name} aria-current={tab==='Chat' && selected===t.id}
                                 onClick={()=>open(id,'Chat',t.id)}><Icon name="Chat"/><span>{name}</span></button>
                         })}
+                    </> : <>
+                        <h3>Projects</h3>
+                        {projects.map(p=><button key={p.id} title={p.title} aria-label={p.title} onClick={()=>open(p.id)}>
+                            <i className="mini"><Cover {...p}/></i><span>{p.title}</span>
+                        </button>)}
                     </>}
-                    <h3>Projects</h3>
-                    <button aria-label="My games" aria-current={!id && tab==='Chat'} onClick={()=>open()}>▦ <span>My games</span></button>
-                    {projects.map(p=><button key={p.id} title={p.title} aria-label={p.title} aria-current={id===p.id}
-                        onClick={()=>open(p.id,'Chat',id===p.id ? selected : '')}>
-                        <i className="mini"><Cover {...p}/></i><span>{p.title}</span>
-                    </button>)}
                 </div>
-                {(['History','Settings'] as const).map(name=><button key={name} aria-label={name} aria-current={tab===name}
-                    onClick={()=>open(current?.id,name,selected)}><Icon name={name}/><span>{name}</span></button>)}
+                {current && <button aria-label="History" aria-current={tab==='History'} onClick={()=>open(current.id,'History',selected)}>
+                    <Icon name="History"/><span>History</span>
+                </button>}
+                <button aria-label="Settings" aria-current={tab==='Settings'} onClick={()=>open(current?.id,'Settings',selected)}>
+                    <Icon name="Settings"/><span>Settings</span>
+                </button>
             </nav>
             <main>
             {error && <p role="alert">{error}</p>}
@@ -183,10 +169,6 @@ function Studio({user}:{user:Profile}) {
                     <p><a className="back" href={home+'#profile'}>Manage profile ↗</a></p>
                     <p>Choose a project to edit its game settings, duplicate it or delete it.</p>
                     {projects.map(p=><button className="entry" key={p.id} onClick={()=>open(p.id,'Settings')}>{p.title} →</button>)}
-                </> : tab==='History' ? <>
-                    <h1>History</h1>
-                    {!projects.length && <p>Saved versions will appear here when you build your first game.</p>}
-                    <LibraryHistory store={store} projects={projects} select={id=>open(id,'History')}/>
                 </> : <>
                 <div className="intro">
                     <h1>Build a new game</h1>
@@ -194,12 +176,7 @@ function Studio({user}:{user:Profile}) {
                         const {config,turn} = applyPrompt(prompt,undefined,theme)
                         return create(config,[{...turn,images}])
                     }}/>
-                    <button className="back" onClick={()=>create({title:'Switchback',mode:'collect',difficulty:'Normal',theme:'Ocean',definition:course})}>▶ Try Switchback · 60s Kern course</button>
                 </div>
-                {local.length>0 && <button className="entry" onClick={()=>write(async()=>{
-                    await store.importLocal(local)
-                    loaded(await store.list())
-                })}>Import local games ({local.length}) · Keep browser originals</button>}
                 <div className="row">
                     <h2>Projects ({projects.length})</h2>
                     <input type="search" placeholder="Search games" aria-label="Search games" value={query} onChange={e => setQuery(e.target.value)}/>

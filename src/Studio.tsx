@@ -1,3 +1,4 @@
+import { Working } from './components/BuildFeed'
 import { DashboardHero } from './components/DashboardHero'
 import { GameIcon } from './components/GameIcon'
 import { DeleteDialog } from './components/DeleteDialog'
@@ -269,6 +270,7 @@ export function Studio({user}:{user:Profile}) {
                 </> : <>
                 <div className="intro">
                     <DashboardHero/>
+                    {busy && <Working text="Saving project…"/>}
                     <Composer onSend={(prompt,images,theme) => {
                         const {config,turn} = applyPrompt(prompt,undefined,theme)
                         return create(config,[{...turn,images}])

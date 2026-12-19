@@ -10,12 +10,12 @@ const ink = '#161519'
 const duration = 30
 const floor = 276
 
-export function Game({game, onStart, onFinish}: {game: GameConfig, onStart: () => void, onFinish: (score: number) => void}) {
+export function Game({game, onStart, onFinish, onRender}: {onRender:(url:string)=>void, game: GameConfig, onStart: () => void, onFinish: (score: number) => void}) {
     return <Round key={JSON.stringify([game.mode, game.theme, game.difficulty, game.title])}
-        game={game} onStart={onStart} onFinish={onFinish} />
+        game={game} onRender={onRender} onStart={onStart} onFinish={onFinish} />
 }
 
-function Round({game, onStart, onFinish}: {game: GameConfig, onStart: () => void, onFinish: (score: number) => void}) {
+function Round({game, onStart, onFinish, onRender}: {onRender:(url:string)=>void, game: GameConfig, onStart: () => void, onFinish: (score: number) => void}) {
     const canvas = useRef<HTMLCanvasElement>(null)
     const finish = useRef(onFinish)
     useEffect(() => { finish.current = onFinish }, [onFinish])
@@ -162,10 +162,13 @@ function Round({game, onStart, onFinish}: {game: GameConfig, onStart: () => void
         }
         if (phase === 'ready') {
             items.push({x:112,y:88},{x:494,y:201},{x:222,y:226})
-            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            function snapshot() {
+                layer = 2
                 draw(0)
-                return
+                onRender(surface.toDataURL('image/jpeg',.9))
             }
+            snapshot()
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
             layer = 0
             draw(0)
             const objects = window.setTimeout(() => { layer = 1; draw(0) }, 160)

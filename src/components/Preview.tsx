@@ -22,7 +22,7 @@ function Control({label, icon, onClick}: {
     </button>
 }
 
-export function Preview({account, project, onChange}: {account?:string, project:Project, onChange:(next:Project)=>Promise<boolean>}) {
+export function Preview({account, project, onChange,onRender}: {onRender:(url:string)=>void, account?:string, project:Project, onChange:(next:Project)=>Promise<boolean>}) {
     const root = useRef<HTMLElement>(null)
     const [round,setRound] = useState(0)
     const [fullscreen,setFullscreen] = useState(false)
@@ -67,10 +67,10 @@ export function Preview({account, project, onChange}: {account?:string, project:
         </div>
         <div className="preview-viewport">
             <div className="preview-screen">
-                {project.definition ? <Player key={project.id+round+'-'+project.definition.seconds+project.definition.pin.manifestHash} account={account} id={project.id} definition={project.definition}
+                {project.definition ? <Player onRender={onRender} key={project.id+round+'-'+project.definition.seconds+project.definition.pin.manifestHash} account={account} id={project.id} definition={project.definition}
                     onStart={() => onChange({...project,runs:project.runs+1})}
                     onFinish={score => onChange({...project,best:Math.max(project.best,score)})}/> :
-                <Game key={round} game={project}
+                <Game onRender={onRender} key={round} game={project}
                     onStart={() => onChange({...project,runs:project.runs+1})}
                     onFinish={score => onChange({...project,best:Math.max(project.best,score)})}/>}
             </div>

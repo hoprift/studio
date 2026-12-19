@@ -19,7 +19,9 @@ window.addEventListener('message',async event=>{
     started=true
     try {
         const {mount}=await import('./game')
-        await mount(data.projectId,data.definition,controller.signal,send,fail,data.files)
+        await mount(data.projectId,data.definition,controller.signal,send,fail,data.files,url=>{
+            parent.postMessage({type:'player.render',url},studio)
+        })
         if (!controller.signal.aborted) send('player.ready')
     } catch (error) { if (!controller.signal.aborted) { console.error(error);fail() } }
 })

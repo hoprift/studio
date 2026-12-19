@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { validDefinition, type Definition } from '../../player/definition'
 
 const origin=import.meta.env.DEV ? (import.meta.env.LOCAL_PLAYER || 'http://localhost:5195') : 'https://preview.hoprift.ahsmus.com'
-type Props={account?:string,id:string,definition:Definition,onStart:()=>void,onFinish:(score:number)=>void}
+type Props={onRender:(url:string)=>void,account?:string,id:string,definition:Definition,onStart:()=>void,onFinish:(score:number)=>void}
 
 export function Player(props:Props) {
     const frame=useRef<HTMLIFrameElement>(null)
@@ -23,6 +23,10 @@ export function Player(props:Props) {
             const m=event.data
             if (!m || typeof m!=='object') return
             const count=Object.keys(m).length
+            if (phase==='loading' && count===2 && m.type==='player.render' &&
+                typeof m.url==='string' && m.url.length<2_000_000 && m.url.startsWith('data:image/jpeg;base64,')) {
+                callbacks.current.onRender(m.url)
+            }
             if (count===1 && m.type==='player.error') setError(true)
             if (count===1 && m.type==='player.ready' && phase==='loading') {
                 clearTimeout(timer)

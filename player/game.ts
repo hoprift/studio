@@ -4,7 +4,7 @@ import {createCreatorGame} from '../vendor/hoprift-sdk/game.ts'
 import {rules,type Definition} from './definition'
 
 export async function mount(id:string,def:Definition,signal:AbortSignal,
-    send:(type:string,score?:number)=>void, fail:()=>void,files?:Record<string,string>) {
+    send:(type:string,score?:number)=>void, fail:()=>void,files?:Record<string,string>,onRender?:(url:string)=>void) {
     signal.throwIfAborted()
     const sdk=createCreatorGame({
         id,version:String(def.pin.world.revision),maxPlayers:1,minSdk:'1.4.0',permissions:['storage']
@@ -110,6 +110,8 @@ export async function mount(id:string,def:Definition,signal:AbortSignal,
         } catch { fail() }
     }
     draw()
+    // Capture WebGL in the same task as the first draw.
+    try { onRender?.(canvas.toDataURL('image/jpeg',.9)) } catch { /* Optional thumbnail */ }
     sdk.lifecycle.report('ready')
     play.disabled=false
     play.addEventListener('click',()=>{

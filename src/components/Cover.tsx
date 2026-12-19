@@ -42,7 +42,7 @@ function Terrain({ theme }: { theme: keyof typeof colors }) {
 }
 
 // Hop's headphones and ears stay visible even in narrow card crops.
-function Hop() {
+export function Hop() {
     return <g transform="translate(321 176) rotate(-10)" stroke="#161519" strokeWidth="7" strokeLinejoin="round" strokeLinecap="round" fill="#fffbeb">
         <path fill="#975fff" d="M-25 21Q-97 15 -136 43L-98 43L-114 62Q-71 41 -25 50Z"/>
         <path fill="#ac8aff" d="M-91 74Q-108 70 -104 81Q-96 101 -57 101H54Q91 101 103 77Q106 69 91 74Q50 84 -91 74Z"/>

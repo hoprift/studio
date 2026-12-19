@@ -122,6 +122,21 @@ try {
     await checkGame('collect')
     await page.reload()
     await page.getByRole('log').getByText(/Ocean · collect · Hard/).waitFor()
+    const renderCard=page.getByRole('button',{name:'Enlarge Game render'})
+    await renderCard.click()
+    const gallery=page.getByRole('dialog',{name:'Project artwork'})
+    assert(await gallery.locator('img').evaluate(async img=>{
+        if (!(img instanceof HTMLImageElement)) return false
+        await img.decode()
+        return img.naturalWidth===1280
+    }))
+    await page.keyboard.press('ArrowLeft')
+    await gallery.locator('svg').waitFor()
+    await page.keyboard.press('Escape')
+    await page.locator('.build-feed').getByText(/Replay/).click()
+    await page.locator('.working').waitFor()
+    await page.getByText('Skip',{exact:true}).click()
+    await renderCard.waitFor()
     await checkPromptFocus()
     for (const [width,height] of [[1920,1080],[1536,720],[1024,768]]) {
         await page.setViewportSize({width,height})

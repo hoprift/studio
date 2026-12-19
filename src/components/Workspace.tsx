@@ -1,5 +1,6 @@
 import {isIsland,isWorld} from '../../player/definition'
 import { useEffect, useRef, useState } from 'react'
+import { BuildFeed, Working } from './BuildFeed'
 import { Editor } from './Editor'
 import { Preview } from './Preview'
 import { History } from './History'
@@ -27,6 +28,17 @@ export function Workspace({store,project:p,tab,thread,onChat,onCreated,onChange,
     const active = p.threads?.find(t=>t.id===thread)
     const chat = thread==='new' ? [] : active?.turns ?? p.chat ?? []
     const log = useRef<HTMLDivElement>(null)
+    const renderKey = p.definition ? JSON.stringify([p.definition.pin.manifestHash,p.definition.seconds])
+        : JSON.stringify([p.theme,p.mode,p.difficulty,p.title])
+    const [frame,setFrame]=useState<{key:string,url:string}>()
+    const [pending,setPending]=useState<{thread:string,prompt:string}>()
+    const follow=useRef(true)
+    const [behind,setBehind]=useState(false)
+    function latest() {
+        follow.current=true
+        setBehind(false)
+        if(log.current) log.current.scrollTop=log.current.scrollHeight
+    }
     const workspace = useRef<HTMLDivElement>(null)
     const drag = useRef<{x:number,width:number} | null>(null)
     const [available,setAvailable] = useState(0)
@@ -41,13 +53,27 @@ export function Workspace({store,project:p,tab,thread,onChat,onCreated,onChange,
         return ()=>observer.disconnect()
     },[])
     useEffect(() => {
-        if (log.current) log.current.scrollTop = log.current.scrollHeight
-    },[chat.length,tab,thread])
+        latest()
+        const feed=log.current?.querySelector('.build-feed')
+        if(!feed) return
+        const observer=new ResizeObserver(()=>{
+            if(follow.current) latest()
+            else setBehind(true)
+        })
+        observer.observe(feed)
+        return ()=>observer.disconnect()
+    },[chat.length,tab,thread,pending,renderKey])
     useEffect(() => {
         document.title = p.title + ' · Hoprift Studio'
         return () => { document.title = 'Studio · Hoprift' }
     },[p.title])
     async function send(prompt:string,images?:string[],theme?:Project['theme']) {
+        if(pending) return false
+        setPending({thread,prompt})
+        try { return await saveTurn(prompt,images,theme) }
+        finally { setPending(undefined) }
+    }
+    async function saveTurn(prompt:string,images?:string[],theme?:Project['theme']) {
         const {config,turn} = applyPrompt(prompt,p,theme)
         const island=isIsland(p.definition)
         let lighting:{extra?:boolean,prompt:string}|undefined
@@ -90,15 +116,23 @@ export function Workspace({store,project:p,tab,thread,onChat,onCreated,onChange,
                     }}/>}
                 {tab === 'History' && <History store={store} project={p} onChange={onChange}/>}
                 <div className="conversation" hidden={tab !== 'Chat'}>
-                    <div className="log" role="log" aria-label="Project chat" ref={log}>
-                        {!chat.length && <p>{isWorld(p.definition)?'Describe a change to this world.':p.definition ? 'Drive through all three gates in order. Type a new duration or rename your game.' : 'What would you like to change? Try “Rename it Star Quest” or choose a suggestion below.'}</p>}
+                    <div className="log" role="log" aria-label="Project chat" ref={log} onScroll={e=>{
+                        const el=e.currentTarget
+                        follow.current=el.scrollHeight-el.scrollTop-el.clientHeight<24
+                        setBehind(!follow.current)
+                    }}>
+                        {!chat.length && !pending && <p>{isWorld(p.definition)?'Describe a change to this world.':p.definition ? 'Drive through all three gates in order. Type a new duration or rename your game.' : 'What would you like to change? Try “Rename it Star Quest” or choose a suggestion below.'}</p>}
                         {chat.map(({prompt,reply,images},i) => <div key={i}>
                             <p>{images?.map((src,j)=><img key={j} className="reference" src={src} alt="Color reference"/>)}{prompt}</p>
                             <div className="reply"><img src="/icon.svg" width="30" height="30" alt="Studio"/>
                                 <div>{reply}</div>
                             </div>
                         </div>)}
+                        {pending?.thread===thread ? <div><p>{pending.prompt}</p><Working text="Updating project…"/></div> :
+                            chat.length>0 && <BuildFeed key={JSON.stringify([thread,chat.length,renderKey])} project={p}
+                                render={frame?.key===renderKey?frame.url:undefined}/>}
                     </div>
+                    {behind && <button className="build-latest" onClick={latest}>↓ Latest</button>}
                     {suggestions.length>0 && <div className="suggestions">
                         {suggestions.map(text => <button key={text} onClick={() => send(text)}>{text}</button>)}
                     </div>}
@@ -126,7 +160,7 @@ export function Workspace({store,project:p,tab,thread,onChat,onCreated,onChange,
                     const value = next[e.key as keyof typeof next]
                     setPreferred(value===undefined ? undefined : clamp(value))
                 }}/>}
-            <Preview account={store.remote?store.code:undefined} project={p} onChange={onChange}/>
+            <Preview onRender={url=>setFrame({key:renderKey,url})} account={store.remote?store.code:undefined} project={p} onChange={onChange}/>
         </div>
     </section>
 }

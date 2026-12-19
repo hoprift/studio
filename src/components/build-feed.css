@@ -1,0 +1,36 @@
+.build-feed { margin:16px 0 0; padding:10px; background:var(--field); border:1px solid var(--line); border-radius:18px }
+.build-bar,.working,.build-assets,.build-assets span { display:flex; align-items:center; gap:8px }
+.build-bar { min-height:44px; font-size:14px; justify-content:space-between }
+.build-bar button,.build-bar a,.build-latest { background:var(--surface); padding:6px 9px; font-size:12px; font-weight:800; border-radius:20px; color:var(--muted); flex:none }
+.build-bar button:hover,.build-bar a:hover,.build-bar [aria-pressed=true],.build-latest { background:var(--purple); color:var(--ink) }
+.build-tick { display:inline-grid; place-items:center; border-radius:50%; width:22px; height:22px; background:#62e5bb; color:var(--ink); margin-right:4px }
+.build-assets { margin-top:6px; align-items:stretch }
+.build-assets>* { flex:1; min-width:0; border-radius:12px; overflow:hidden; background:var(--surface); border:1px solid var(--line) }
+.build-assets button:hover { border-color:var(--purple) }
+.build-assets span { justify-content:space-between; padding:6px 9px; font-size:12px; font-weight:750 }
+.build-assets b { color:var(--purple); font-size:15px }
+.build-art { aspect-ratio:2; overflow:hidden }
+.build-art img { width:100%; height:100%; object-fit:contain; display:block }
+.build-assets img { object-fit:cover }
+.build-placeholder { min-height:95px; background:linear-gradient(115deg,#272332 30%,#44375e 50%,#272332 70%); background-size:250% 100% }
+.build-gallery { padding:0; background:var(--field); color:var(--text); border:1px solid var(--line); border-radius:20px; width:min(92vw,960px,135dvh); margin:auto }
+.build-gallery::backdrop { background:#080710d9 }
+.build-gallery .build-bar { padding:12px; flex-wrap:wrap }
+.build-gallery .build-bar:last-child { justify-content:start }
+.build-gallery a { margin-left:auto }
+.working { font-size:14px; line-height:1.2 }
+.working svg { flex:none }
+.working strong { color:#cebaff }
+.conversation { position:relative }
+.build-latest { position:absolute; bottom:130px; align-self:center; box-shadow:0 2px 8px #0006 }
+@media(prefers-reduced-motion:no-preference) {
+    .working strong { background:linear-gradient(105deg,#bb9bff 32%,white 48%,#bb9bff 64%); background-size:260% 100%; background-clip:text; color:transparent }
+    .working strong,.build-placeholder { animation:build-shine 1.65s linear infinite }
+    .working .rider { transform-origin:center; animation:build-hop .65s ease-in-out infinite alternate }
+    .working[data-stage="1"] .rider { animation:build-spin 1.2s ease-in-out infinite }
+    .build-assets button { animation:build-reveal .5s ease-out }
+}
+@keyframes build-shine { from { background-position:100% 0 } to { background-position:0 0 } }
+@keyframes build-hop { from { transform:translateY(12px) rotate(7deg) } to { transform:translateY(-13px) rotate(-8deg) } }
+@keyframes build-spin { to { transform:rotate(360deg) } }
+@keyframes build-reveal { from { opacity:.15; transform:translateY(6px); filter:blur(6px) } }

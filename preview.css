@@ -52,6 +52,7 @@
 }
 @container (height > 0px) {
     .preview-screen { width:min(100%,calc((100cqh - 62px) * 640 / 340)) }
+    .preview-screen:has(iframe) { width:min(100%,155cqh) }
 }
 body:has(.play-preview[data-expanded=true]) { overflow:hidden }
 @container (max-width:380px) {

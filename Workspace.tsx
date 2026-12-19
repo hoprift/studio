@@ -1,5 +1,5 @@
 import {isIsland,isWorld} from './player/definition'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Editor } from './Editor'
 import { Preview } from './Preview'
 import { History } from './History'
@@ -40,6 +40,19 @@ export function Workspace({store,project:p,tab,thread,onChat,onChange,onDuplicat
     const active = p.threads?.find(t=>t.id===thread)
     const chat = active?.turns ?? p.chat ?? []
     const log = useRef<HTMLDivElement>(null)
+    const workspace = useRef<HTMLDivElement>(null)
+    const drag = useRef<{x:number,width:number} | null>(null)
+    const [available,setAvailable] = useState(0)
+    const [preferred,setPreferred] = useState<number>()
+    const minimum = 330
+    const maximum = Math.max(minimum,available - 380)
+    const clamp = (width:number) => Math.min(maximum,Math.max(minimum,width))
+    const width = clamp(preferred ?? Math.max(365,Math.round(available/3)))
+    useEffect(()=>{
+        const observer = new ResizeObserver(([entry])=>setAvailable(Math.floor(entry.contentRect.width)))
+        observer.observe(workspace.current!)
+        return ()=>observer.disconnect()
+    },[])
     useEffect(() => {
         if (log.current) log.current.scrollTop = log.current.scrollHeight
     },[chat.length,tab,thread])
@@ -75,11 +88,7 @@ export function Workspace({store,project:p,tab,thread,onChat,onChange,onDuplicat
         'Try ' + ({Ocean:'Sunset',Sunset:'Forest',Forest:'Ocean'})[p.theme],
     ]
     return <section className="session" data-version={p.version}>
-        <div className="project-bar">
-            <h1>{p.title}</h1>
-            {tab==='Play' && <button className="copy-game" onClick={onChat}>{isWorld(p.definition)||isIsland(p.definition)?'Chat':'Edit'}</button>}
-        </div>
-        <div className="workspace" data-view={tab}>
+        <div className="workspace" data-view={tab} ref={workspace} style={{'--panel-width':width+'px'} as React.CSSProperties}>
             {tab!=='Play' && <div className="panel">
                 <h2>{tab}</h2>
                 {tab === 'Settings' && <>
@@ -107,6 +116,27 @@ export function Workspace({store,project:p,tab,thread,onChat,onChange,onDuplicat
                     <Composer key={thread} compact onSend={send}/>
                 </div>
             </div>}
+            {tab!=='Play' && <div className="splitter" role="separator" aria-orientation="vertical"
+                aria-label={tab+' width'} tabIndex={0} aria-valuemin={minimum} aria-valuemax={maximum}
+                aria-valuenow={width} aria-valuetext={width+' pixels'}
+                onPointerDown={e=>{
+                    if (!e.isPrimary || e.button!==0) return
+                    e.currentTarget.setPointerCapture(e.pointerId)
+                    drag.current={x:e.clientX,width}
+                }}
+                onPointerMove={e=>{
+                    if (drag.current && e.currentTarget.hasPointerCapture(e.pointerId))
+                        setPreferred(clamp(Math.round(drag.current.width+e.clientX-drag.current.x)))
+                }}
+                onLostPointerCapture={()=>{drag.current=null}}
+                onDoubleClick={()=>setPreferred(undefined)}
+                onKeyDown={e=>{
+                    const next = {ArrowLeft:width-20,ArrowRight:width+20,Home:minimum,End:maximum,Enter:undefined}
+                    if (!Object.hasOwn(next,e.key)) return
+                    e.preventDefault()
+                    const value = next[e.key as keyof typeof next]
+                    setPreferred(value===undefined ? undefined : clamp(value))
+                }}/>}
             <Preview account={store.remote?store.code:undefined} project={p} onChange={onChange}/>
         </div>
     </section>

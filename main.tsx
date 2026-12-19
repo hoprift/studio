@@ -147,7 +147,15 @@ function Studio({user}:{user:Profile}) {
         if (await update({...current,threads:[fresh,...current.threads ?? []]})) open(id,'Chat',fresh.id)
     }
     return <>
-        <Header account={user} runs={runs}/>
+        <Header account={user} runs={runs}>
+            {current && <div className="project-title">
+                <i className="loot console" aria-hidden="true"/>
+                <h1 title={current.title}>{current.title}</h1>
+                {tab==='Play' && <button className="copy-game" onClick={()=>open(id,'Chat',selected)}>
+                    {isWorld(current.definition)||isIsland(current.definition)?'Chat':'Edit'}
+                </button>}
+            </div>}
+        </Header>
         <div className="studio" aria-busy={busy}>
             {expanded && <button className="scrim" aria-label="Close navigation" onClick={()=>setExpanded(false)}/>}
             <nav className="sidebar" data-expanded={expanded} aria-label="Studio">

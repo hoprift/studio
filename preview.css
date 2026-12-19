@@ -33,6 +33,7 @@
     border-block:2px solid var(--line);
 }
 .preview-screen { width:100% }
+.preview-screen iframe { display:block; width:100%; aspect-ratio:1.55; border:none; border-radius:14px }
 .preview-screen p { color:var(--muted) }
 .preview-screen[data-phone=true] {
     max-width:390px;

@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Switchback preview</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#191829;color:#fff;font:bold 4cqw system-ui;text-align:center;user-select:none}
+main{position:relative}canvas{display:block;width:100%}output{position:absolute;top:10%;left:0;width:100%;font-variant-numeric:tabular-nums}
+footer{display:flex;justify-content:center;gap:2%;padding:1%}
+button{color:#181324;font:inherit;background:#beabff;border:0;border-radius:2cqw;min-width:16%;padding:1% 3%;touch-action:none;cursor:pointer}
+button:active{background:#ffdf84}#play{background:#73ebce} [role=alert]{color:#ffb5a8}
+</style></head>
+<body><main><canvas width="1200" height="640"></canvas><output>Loading…</output></main>
+<footer><button id="play" disabled>Play</button></footer>
+<script type="module" src="./frame.ts"></script></body></html>

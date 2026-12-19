@@ -1,0 +1,21 @@
+{
+ "units": "m",
+ "note": "Room graph for NPC navigation. Rooms carry their floor rectangle; edges carry the portal position.",
+ "rooms": [],
+ "edges": [],
+ "nodes": [
+  "outside"
+ ],
+ "walkable": [
+  "col7"
+ ],
+ "drivable": [],
+ "obstacles": [
+  "col1",
+  "col2",
+  "col3",
+  "col4",
+  "col5",
+  "col6"
+ ]
+}

@@ -7,14 +7,17 @@ import { revise, type Project } from './model'
 import { applyPrompt } from './prompt'
 import './workspace.css'
 
+import type { Store } from './store'
+
 type Props = {
+    store:Store
     project:Project
     tab:Tab
     thread:string
     onChat:()=>void
     onDuplicate:()=>void
     onDelete:()=>void
-    onChange:(next:Project)=>boolean
+    onChange:(next:Project,restore?:number)=>Promise<boolean>
 }
 
 const icons = {
@@ -32,7 +35,7 @@ export function Icon({name}:{name:keyof typeof icons}) {
     </svg>
 }
 
-export function Workspace({project:p,tab,thread,onChat,onChange,onDuplicate,onDelete}:Props) {
+export function Workspace({store,project:p,tab,thread,onChat,onChange,onDuplicate,onDelete}:Props) {
     const active = p.threads?.find(t=>t.id===thread)
     const chat = active?.turns ?? p.chat ?? []
     const log = useRef<HTMLDivElement>(null)
@@ -45,11 +48,16 @@ export function Workspace({project:p,tab,thread,onChat,onChange,onDuplicate,onDe
     },[p.title])
     function send(prompt:string,images?:string[],theme?:Project['theme']) {
         const {config,turn} = applyPrompt(prompt,p,theme)
+        if (p.definition) {
+            const seconds=Number(prompt.match(/\b(60|90)\b/)?.[1] ?? p.definition.seconds)
+            Object.assign(config,{mode:p.mode,theme:p.theme,difficulty:p.difficulty,definition:{...p.definition,seconds}})
+            turn.reply=config.title+' · Switchback · '+seconds+'s. Change the title or choose 60 or 90 seconds.'
+        }
         const next = revise(p,config,prompt)
         const turns = [...chat,{...turn,images}]
         return onChange(active ? {...next,threads:p.threads?.map(t=>t===active ? {...t,turns} : t)} : {...next,chat:turns})
     }
-    const suggestions = [
+    const suggestions = p.definition ? ['60 seconds','90 seconds'] : [
         p.mode === 'collect' ? 'Dodge spikes' : 'Collect stars',
         p.difficulty === 'Hard' ? 'Make it easier' : 'Make it harder',
         'Try ' + ({Ocean:'Sunset',Sunset:'Forest',Forest:'Ocean'})[p.theme],
@@ -57,7 +65,7 @@ export function Workspace({project:p,tab,thread,onChat,onChange,onDuplicate,onDe
     return <section className="session">
         <div className="project-bar">
             <h1>{p.title}</h1>
-            <small>Saved in this browser</small>
+            <small>{store.remote?'Hoprift account · v'+p.version:'Saved in this browser'}</small>
             {tab==='Play' && <button className="copy-game" onClick={onChat}>Edit</button>}
         </div>
         <div className="workspace" data-view={tab}>
@@ -71,10 +79,10 @@ export function Workspace({project:p,tab,thread,onChat,onChange,onDuplicate,onDe
                         <button onClick={onDelete}>Delete project</button>
                     </div>
                 </>}
-                {tab === 'History' && <History project={p} onChange={onChange}/>}
+                {tab === 'History' && <History store={store} project={p} onChange={onChange}/>}
                 <div className="conversation" hidden={tab !== 'Chat'}>
                     <div className="log" role="log" aria-label="Project chat" ref={log}>
-                        {!chat.length && <p>What would you like to change? Try “Rename it Star Quest” or choose a suggestion below.</p>}
+                        {!chat.length && <p>{p.definition ? 'Drive through all three gates in order. Choose a duration or rename your game.' : 'What would you like to change? Try “Rename it Star Quest” or choose a suggestion below.'}</p>}
                         {chat.map(({prompt,reply,images},i) => <div key={i}>
                             <p>{images?.map((src,j)=><img key={j} className="reference" src={src} alt="Color reference"/>)}{prompt}</p>
                             <div className="reply"><img src="/icon.svg" width="30" height="30" alt="Studio"/>
@@ -86,7 +94,7 @@ export function Workspace({project:p,tab,thread,onChat,onChange,onDuplicate,onDe
                         {suggestions.map(text => <button key={text} onClick={() => send(text)}>{text}</button>)}
                     </div>
                     <Composer key={thread} compact onSend={send}/>
-                    <small>Local commands · Title, mode, theme &amp; difficulty</small>
+                    <small>{p.definition?'Local commands · Title & duration':'Local commands · Title, mode, theme & difficulty'}</small>
                 </div>
             </div>}
             <Preview project={p} onChange={onChange}/>

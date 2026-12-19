@@ -2,6 +2,7 @@
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",
     "@fontsource/archivo-black": "^5.3.1",
+    "@kern/runtime": "file:vendor/kern-runtime-0.21.0.tgz",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
@@ -14,12 +15,11 @@
   },
   "private": true,
   "scripts": {
-    "build": "tsc -p . && vite build",
-    "dev": "vite",
+    "build": "tsc -p . && vite build && vite build --config player.config.ts",
+    "dev": "node dev.mjs",
     "preview": "vite preview",
     "test": "node test.mjs"
   },
   "type": "module",
   "name": "studio"
 }
-

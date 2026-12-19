@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
-import { createServer } from 'vite'
+import { serve } from './dev.mjs'
+import './course-test.mjs'
+import { testServer, localBridge } from './server-test.mjs'
 
-const server = process.env.STUDIO_URL ? null : await createServer()
-await server?.listen()
+const site=process.env.STUDIO_URL || (process.env.TEST_BUILD?'https://studio.hoprift.ahsmus.com/':'')
+const server = site ? null : await serve()
 let browser
 try {
     browser = await chromium.launch(process.env.BRAVE_PATH ? {executablePath:process.env.BRAVE_PATH} : {channel:'msedge'})
@@ -12,19 +14,26 @@ try {
     const errors = []
     page.on('pageerror', e => errors.push(e))
     if (process.env.TEST_BUILD) {
+        // No network access, including on an unmatched production URL.
+        await page.context().setOffline(true)
+        await page.route('**/*',route=>route.abort())
         const {resolve,extname,sep} = await import('node:path')
         const {readFile} = await import('node:fs/promises')
-        const types = {'.png':'image/png','.html':'text/html','.js':'application/javascript','.css':'text/css','.woff2':'font/woff2','.svg':'image/svg+xml'}
+        const types = {'.glb':'model/gltf-binary','.wasm':'application/wasm','.json':'application/json','.png':'image/png','.html':'text/html','.js':'application/javascript','.css':'text/css','.woff2':'font/woff2','.svg':'image/svg+xml'}
         await page.route('https://*.ahsmus.com/**',async route => {
             const url = new URL(route.request().url())
-            const root = url.hostname === 'studio.hoprift.ahsmus.com' ? 'dist' : '../hoprift/dist'
+            if(!['studio.hoprift.ahsmus.com','preview.hoprift.ahsmus.com'].includes(url.hostname)) return route.abort()
+            const root = url.hostname === 'studio.hoprift.ahsmus.com' ? 'dist' : 'dist-player'
             const path = resolve(root,url.pathname === '/' || url.pathname.startsWith('/project/') ? 'index.html' : url.pathname.slice(1))
             if (!path.startsWith(resolve(root) + sep) || !types[extname(path)])
                 return route.abort()
-            await route.fulfill({body:await readFile(path),contentType:types[extname(path)]})
+            const headers=root==='dist-player'?Object.fromEntries(
+                JSON.parse(await readFile('dist-player/vercel.json','utf8')).headers[0].headers.map(({key,value})=>[key,value])):{}
+            await route.fulfill({body:await readFile(path),contentType:types[extname(path)],headers})
         })
     }
-    const platform = process.env.STUDIO_URL ? 'https://hoprift.ahsmus.com' : 'http://127.0.0.1:5189'
+    const platform = site ? 'https://hoprift.ahsmus.com' : 'http://127.0.0.1:5189'
+    await page.route(platform+'/account-bridge.html',route=>route.fulfill({contentType:'text/html',body:localBridge}))
     let code = ''
     await page.route('**/api/**', route => {
         assert.equal(new URL(route.request().url()).origin,platform)
@@ -33,7 +42,7 @@ try {
         assert.equal(route.request().headers().authorization,'Bearer test')
         return route.fulfill({json:{code,name:'Alex',credits:1400,plan:'Creator'}})
     })
-    await page.goto(process.env.STUDIO_URL || 'http://127.0.0.1:5194/')
+    await page.goto(site || 'http://127.0.0.1:5194/')
     await page.getByText('Sign in on Hoprift',{exact:false}).waitFor()
     code = 'user1'
     await page.reload()
@@ -157,6 +166,43 @@ try {
     await click('Delete')
     await click('Clear search')
     assert.equal(await page.locator('article').count(),1)
+    await click('Try Switchback')
+    const player=page.frameLocator('iframe[title="Kern preview"]')
+    const play=player.getByRole('button',{name:'Play',exact:true})
+    await play.waitFor({timeout:15000})
+    const previewOrigin=site?'https://preview.hoprift.ahsmus.com':'http://localhost:5195'
+    await page.evaluate(origin=>{
+        const source=document.querySelector('iframe[title="Kern preview"]').contentWindow
+        for(const [url,windowRef] of [[origin,window],[location.origin,source]]) {
+            window.dispatchEvent(new MessageEvent('message',{source:windowRef,origin:url,data:{type:'player.start'}}))
+        }
+    },previewOrigin)
+    await stats.getByText('0 playtests').waitFor()
+    await play.click({timeout:15000})
+    await page.keyboard.down('ArrowUp')
+    await player.getByText(/You won!.*3 \/ 3/).waitFor({timeout:12000})
+    await page.keyboard.up('ArrowUp')
+    await stats.getByText('Best score 3').waitFor()
+    await click('Restart preview')
+    await play.waitFor()
+    await player.getByText('60s · 0 / 3').waitFor()
+    await click('Settings')
+    await page.getByText('90',{exact:true}).click()
+    await click('Save changes')
+    await player.getByText('90s · 0 / 3').waitFor()
+    await click('History')
+    await click('Restore version 1')
+    await player.getByText('60s · 0 / 3').waitFor()
+    const history=await page.evaluate(()=>JSON.parse(localStorage['hoprift.studio.v1.user1'])[0].versions)
+    assert.deepEqual(history.map(v=>v.config.definition.seconds),[60,90,60])
+    assert.deepEqual(history[0].config.definition.pin,history[2].config.definition.pin)
+    await click('My games')
+    assert.equal(page.frames().length,2)
+    await page.route('**/*.wasm*',route=>route.abort())
+    await page.locator('article').filter({hasText:'Switchback'}).getByRole('button',{name:'Play'}).click()
+    await page.getByRole('alert').filter({hasText:'Preview unavailable'}).waitFor({timeout:18000})
+    await page.unroute('**/*.wasm*')
+    await click('My games')
     code = 'user2'
     await page.reload()
     await page.locator('#idea').fill('Dodge spikes')
@@ -185,6 +231,7 @@ try {
     })
     await page.getByText('Sign in on Hoprift',{exact:false}).waitFor()
     assert.deepEqual(errors,[])
+    if(!site) await testServer(browser)
     console.log('Studio passed')
 } finally {
     await browser?.close()

@@ -17,7 +17,7 @@ async function resize(file:File):Promise<Reference> {
     return {src,rgb:Array.from(ctx.getImageData(0,0,1,1).data)}
 }
 
-export type Send = (text:string, images?:string[], theme?:GameConfig['theme'])=>boolean
+export type Send = (text:string, images?:string[], theme?:GameConfig['theme'])=>Promise<boolean>
 
 export function Composer({compact=false,onSend}:{compact?:boolean,onSend:Send}) {
     const [text,setText] = useState('')
@@ -36,13 +36,13 @@ export function Composer({compact=false,onSend}:{compact?:boolean,onSend:Send}) 
         } catch { setError('Use a PNG, JPEG or WebP up to 10 MB each.') }
         finally { setBusy(false) }
     }
-    return <form className={compact ? 'composer compact' : 'composer'} onSubmit={event => {
+    return <form className={compact ? 'composer compact' : 'composer'} onSubmit={async event => {
         event.preventDefault()
         if (!text.trim() || busy) return
         const [r,g,b] = [0,1,2].map(i => refs.reduce((sum,item)=>sum+item.rgb[i],0))
         const theme = !refs.length || Math.max(r,g,b)-Math.min(r,g,b)<12*refs.length ? undefined :
             b>g && b>r ? 'Ocean' : g>r ? 'Forest' : 'Sunset'
-        if (onSend(text.trim(),refs.length ? refs.map(item=>item.src) : undefined,theme)) {
+        if (await onSend(text.trim(),refs.length ? refs.map(item=>item.src) : undefined,theme)) {
             setText('')
             setRefs([])
             setError('')

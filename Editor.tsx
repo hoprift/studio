@@ -4,7 +4,7 @@ import './editor.css'
 
 type Props = {
     initial: GameConfig
-    onSave: (config: GameConfig) => boolean
+    onSave: (config: GameConfig) => Promise<boolean>
     onCancel: () => void
 }
 
@@ -39,9 +39,9 @@ export function Editor({ initial, onSave, onCancel }: Props) {
     const [config, setConfig] = useState(initial)
     const { title, mode, difficulty, theme } = config
 
-    return <form className="game-editor" onSubmit={event => {
+    return <form className="game-editor" onSubmit={async event => {
         event.preventDefault()
-        if (title.trim() && onSave({ title: title.trim(), mode, difficulty, theme })) onCancel()
+        if (title.trim() && await onSave({ title: title.trim(), mode, difficulty, theme, definition:config.definition })) onCancel()
     }}>
             <div className="editor-settings">
                 <label>Game title
@@ -49,12 +49,14 @@ export function Editor({ initial, onSave, onCancel }: Props) {
                         title="Enter a game title." placeholder="Name your game"
                         value={title} onChange={event => setConfig({ ...config, title: event.target.value })} />
                 </label>
+                {config.definition ? <Choices label="Duration (seconds)" value={String(config.definition.seconds)} options={['60','90']}
+                    onChange={seconds=>setConfig({...config,definition:{...config.definition!,seconds:Number(seconds)}})}/> : <>
                 <Choices<GameConfig['mode']> label="Game mode" value={mode} options={['collect', 'dodge']}
                     onChange={mode => setConfig({ ...config, mode })} />
                 <Choices<GameConfig['difficulty']> label="Difficulty" value={difficulty} options={['Easy', 'Normal', 'Hard']}
                     onChange={difficulty => setConfig({ ...config, difficulty })} />
                 <Choices<GameConfig['theme']> label="Theme" value={theme} options={['Sunset', 'Ocean', 'Forest']}
-                    onChange={theme => setConfig({ ...config, theme })} />
+                    onChange={theme => setConfig({ ...config, theme })} /></> }
             </div>
             <div className="editor-actions">
                 <button type="button" onClick={onCancel}>Cancel</button>

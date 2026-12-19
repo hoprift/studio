@@ -1,0 +1,60 @@
+{
+ "units": "m",
+ "markers": [
+  {
+   "id": "start",
+   "kind": "spawn",
+   "position": [
+    -23,
+    0,
+    0
+   ],
+   "yaw": 1.5707963267948966
+  },
+  {
+   "id": "gate1",
+   "kind": "goal",
+   "position": [
+    -15,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "size": [
+    3,
+    3,
+    7
+   ]
+  },
+  {
+   "id": "gate2",
+   "kind": "goal",
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "size": [
+    3,
+    3,
+    7
+   ]
+  },
+  {
+   "id": "gate3",
+   "kind": "goal",
+   "position": [
+    19,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "size": [
+    3,
+    3,
+    7
+   ]
+  }
+ ]
+}

@@ -1,0 +1,90 @@
+{
+ "format": "forma.world.pack",
+ "version": 2,
+ "kern": {
+  "version": 1
+ },
+ "units": "m",
+ "up": "y",
+ "world": {
+  "id": "switchback",
+  "name": "Switchback",
+  "revision": 0
+ },
+ "source": {
+  "world": "switchback",
+  "revision": 0,
+  "worldHash": "d4154498287b898455dffe31b5a0dde80e35bd1be1f978930328ac90ab31c2fd"
+ },
+ "export": {
+  "packVersion": 2,
+  "reproducible": true,
+  "props": "props.glb: LOD0, one instanced mesh per asset revision, exact matrices"
+ },
+ "bounds": {
+  "min": [
+   -30,
+   0,
+   -16
+  ],
+  "max": [
+   30,
+   3,
+   16
+  ]
+ },
+ "levels": [],
+ "player": {
+  "height": 1.8,
+  "radius": 0.3,
+  "step": 0.3,
+  "slope": 40,
+  "eye": 1.65
+ },
+ "files": [
+  "world.json",
+  "world.glb",
+  "colliders.json",
+  "surfaces.json",
+  "markers.json",
+  "lights.json",
+  "nav.json",
+  "manifest.json"
+ ],
+ "hashes": {
+  "world.json": "d4154498287b898455dffe31b5a0dde80e35bd1be1f978930328ac90ab31c2fd",
+  "world.glb": "e7d29e702cc2e0c28ffac0cc34106d14191d1c4430e8789f6118b7cba79f7231",
+  "colliders.json": "ad290d331de4ce0e287b4862958fc98f442c51286a61de824623b9fe9d47e116",
+  "surfaces.json": "37d77bbc872aada9c480e5b293331d28a9fa9cb6ae84d7d2e99812a361be138e",
+  "markers.json": "8f8375f72a9d545c2a012afd2644a7f9ca496768fed7bffaafbf97a1608c8705",
+  "lights.json": "c14920dff2c4f03c8a922b1c378c8a3423332028577ce6516725a23dc0f3ab45",
+  "nav.json": "560a60e9586eb582d6eceea23d813539cab7d162da4aa124654755b1c0366fa9"
+ },
+ "stats": {
+  "triangles": 84,
+  "drawCalls": 2,
+  "solids": 7,
+  "colliders": 10,
+  "lights": 0,
+  "levels": [
+   0
+  ],
+  "materials": 2,
+  "libraryProps": 0
+ },
+ "dependencies": {
+  "runtime": [],
+  "assets": []
+ },
+ "colliders": {
+  "file": "colliders.json",
+  "count": 10,
+  "total": 10,
+  "manual": 3,
+  "auto": 7
+ },
+ "lods": {
+  "props": "lod0",
+  "note": "Pack props use LOD0. dependencies.assets[].lods lists the triangles of LOD0/1/2 per asset revision."
+ }
+}

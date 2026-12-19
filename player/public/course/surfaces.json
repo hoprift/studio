@@ -1,0 +1,54 @@
+{
+ "version": 1,
+ "materials": [
+  {
+   "id": "asphalt"
+  },
+  {
+   "id": "blockout"
+  },
+  {
+   "id": "default"
+  },
+  {
+   "id": "grass"
+  },
+  {
+   "id": "sand"
+  },
+  {
+   "id": "water"
+  }
+ ],
+ "colliders": [
+  {
+   "id": "col1",
+   "surface": "blockout"
+  },
+  {
+   "id": "col2",
+   "surface": "blockout"
+  },
+  {
+   "id": "col3",
+   "surface": "blockout"
+  },
+  {
+   "id": "col4",
+   "surface": "blockout"
+  },
+  {
+   "id": "col5",
+   "surface": "blockout"
+  },
+  {
+   "id": "col6",
+   "surface": "blockout"
+  },
+  {
+   "id": "col7",
+   "surface": "grass"
+  }
+ ],
+ "roads": []
+}

@@ -1,0 +1,219 @@
+{
+ "format": "forma.world",
+ "version": 1,
+ "id": "switchback",
+ "name": "Switchback",
+ "revision": 0,
+ "units": "m",
+ "settings": {
+  "grid": 0.5,
+  "wall": 0.2,
+  "slab": 0.2,
+  "player": {
+   "height": 1.8,
+   "radius": 0.3,
+   "step": 0.3,
+   "slope": 40,
+   "eye": 1.65
+  },
+  "budget": {
+   "triangles": 400000,
+   "drawCalls": 400,
+   "colliders": 8000
+  },
+  "roomLights": true
+ },
+ "materials": {},
+ "ground": {
+  "size": [
+   160,
+   160
+  ],
+  "center": [
+   0,
+   0
+  ],
+  "material": "grass",
+  "visible": true
+ },
+ "environment": {
+  "preset": "day",
+  "shadows": "low",
+  "fog": {
+   "enabled": true,
+   "density": 0.006
+  },
+  "presetLights": true
+ },
+ "buildings": [],
+ "rooms": [],
+ "modules": [],
+ "blocks": [
+  {
+   "id": "north",
+   "shape": "box",
+   "position": [
+    0,
+    0,
+    -15
+   ],
+   "yaw": 0,
+   "size": [
+    60,
+    2,
+    2
+   ],
+   "material": "blockout",
+   "collider": "auto"
+  },
+  {
+   "id": "south",
+   "shape": "box",
+   "position": [
+    0,
+    0,
+    15
+   ],
+   "yaw": 0,
+   "size": [
+    60,
+    2,
+    2
+   ],
+   "material": "blockout",
+   "collider": "auto"
+  },
+  {
+   "id": "west",
+   "shape": "box",
+   "position": [
+    -29,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "size": [
+    2,
+    2,
+    28
+   ],
+   "material": "blockout",
+   "collider": "auto"
+  },
+  {
+   "id": "east",
+   "shape": "box",
+   "position": [
+    29,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "size": [
+    2,
+    2,
+    28
+   ],
+   "material": "blockout",
+   "collider": "auto"
+  },
+  {
+   "id": "pier",
+   "shape": "box",
+   "position": [
+    -8,
+    0,
+    -9
+   ],
+   "yaw": 0,
+   "size": [
+    4,
+    2,
+    10
+   ],
+   "material": "blockout",
+   "collider": "auto"
+  },
+  {
+   "id": "bank",
+   "shape": "box",
+   "position": [
+    9,
+    0,
+    9
+   ],
+   "yaw": 0,
+   "size": [
+    4,
+    2,
+    10
+   ],
+   "material": "blockout",
+   "collider": "auto"
+  }
+ ],
+ "props": [],
+ "markers": [
+  {
+   "id": "start",
+   "kind": "spawn",
+   "position": [
+    -23,
+    0,
+    0
+   ],
+   "yaw": 1.5707963267948966
+  },
+  {
+   "id": "gate1",
+   "kind": "goal",
+   "position": [
+    -15,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "size": [
+    3,
+    3,
+    7
+   ]
+  },
+  {
+   "id": "gate2",
+   "kind": "goal",
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "size": [
+    3,
+    3,
+    7
+   ]
+  },
+  {
+   "id": "gate3",
+   "kind": "goal",
+   "position": [
+    19,
+    0,
+    0
+   ],
+   "yaw": 0,
+   "size": [
+    3,
+    3,
+    7
+   ]
+  }
+ ],
+ "colliders": [],
+ "connections": [],
+ "groups": [],
+ "meshes": [],
+ "lights": [],
+ "imports": []
+}

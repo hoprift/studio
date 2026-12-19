@@ -1,0 +1,26 @@
+import { validDefinition } from './definition'
+
+const studio = import.meta.env.DEV ? 'http://127.0.0.1:5194' : 'https://studio.hoprift.ahsmus.com'
+const controller = new AbortController()
+function send(type:string,score?:number) {
+    parent.postMessage(score===undefined ? {type} : {type,score},studio)
+}
+function fail() {
+    controller.abort()
+    document.body.innerHTML='<p role="alert">Preview unavailable. Check Kern, the Game SDK and the verified Forma package.</p>'
+    send('player.error')
+}
+let started=false
+window.addEventListener('message',async event=>{
+    if (parent===window || event.source!==parent || event.origin!==studio || started) return
+    const data=event.data
+    if (data?.type!=='player.open' || Object.keys(data).length!==3 ||
+        typeof data.projectId!=='string' || !data.projectId.trim() || !validDefinition(data.definition)) return
+    started=true
+    try {
+        const {mount}=await import('./game')
+        await mount(data.projectId,data.definition,controller.signal,send,fail)
+        if (!controller.signal.aborted) send('player.ready')
+    } catch { if (!controller.signal.aborted) fail() }
+})
+window.addEventListener('pagehide',()=>controller.abort(),{once:true})

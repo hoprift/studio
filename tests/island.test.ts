@@ -56,6 +56,7 @@ try{
     assert.equal(second.chat.length,2)
     if(process.env.STUDIO_SHOTS)await frame.locator('canvas').screenshot({path:join(process.env.STUDIO_SHOTS,'island-edit.png')})
     await win()
+    await click('Settings')
     await click('History')
     await click('Restore version 1')
     await page.locator('.play-preview[data-revision="1"]').waitFor()

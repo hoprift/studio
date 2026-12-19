@@ -9,6 +9,16 @@ function remoteProject(value:unknown,id?:string) {
     return p
 }
 
+export function copyTitle(title:string,projects:Project[]) {
+    const taken=new Set(projects.map(p=>p.title.trim().toLowerCase()))
+    const base=title.replace(/ \(copy(?: \d+)?\)$/i,'')
+    for(let i=1;;i++) {
+        const suffix=i===1?' (copy)':' (copy '+i+')'
+        const name=base.slice(0,48-suffix.length).replace(/[\uD800-\uDBFF]$/,'').trimEnd()+suffix
+        if(!taken.has(name.toLowerCase())) return name
+    }
+}
+
 export class Store {
     readonly key:string
     readonly code:string
@@ -44,7 +54,7 @@ export class Store {
             const rest=all.filter(item=>item.id!==id)
             if (action==='duplicate') {
                 const {title,mode,difficulty,theme,definition}=project
-                const copy={id:newId,title:title.slice(0,41)+' (copy)',mode,difficulty,theme,definition,
+                const copy={id:newId,title:copyTitle(title,all),mode,difficulty,theme,definition,
                     updated:Date.now(),runs:0,best:0,chat:[]}
                 if(isWorld(definition)) copy.definition={...await makeWorld(newId,definition.layout),seconds:definition.seconds}
                 if(isIsland(definition)) copy.definition={...await makeIsland(newId,definition.extra),seconds:definition.seconds}

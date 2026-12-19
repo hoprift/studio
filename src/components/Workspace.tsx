@@ -17,25 +17,15 @@ type Props = {
     thread:string
     onCreated:(id:string)=>void
     onChat:()=>void
+    onHistory:()=>void
     onDuplicate:()=>void
     onDelete:()=>void
     onChange:(next:Project,restore?:number,lighting?:{extra?:boolean,prompt:string})=>Promise<boolean>
 }
 
-const icons = {
-    Settings:'M3 7h3m5 0h10M3 17h10m5 0h3M11 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0M18 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0',
-    History:'M3 4v6h6M3 10a9 9 0 1 1 2 8M12 7v5l4 2',
-}
 export type Tab = 'Chat'|'Settings'|'History'|'Play'
 
-export function Icon({name}:{name:keyof typeof icons}) {
-    return <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-        strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d={icons[name]}/>
-    </svg>
-}
-
-export function Workspace({store,project:p,tab,thread,onChat,onCreated,onChange,onDuplicate,onDelete}:Props) {
+export function Workspace({store,project:p,tab,thread,onChat,onCreated,onChange,onHistory,onDuplicate,onDelete}:Props) {
     const active = p.threads?.find(t=>t.id===thread)
     const chat = thread==='new' ? [] : active?.turns ?? p.chat ?? []
     const log = useRef<HTMLDivElement>(null)
@@ -100,6 +90,7 @@ export function Workspace({store,project:p,tab,thread,onChat,onCreated,onChange,
                     {!isWorld(p.definition)&&!isIsland(p.definition)&&<Editor key={p.updated} initial={p} onCancel={onChat}
                         onSave={config => onChange(revise(p,config,'Edited settings'))}/>}
                     <div className="tools">
+                        <button onClick={onHistory}>History</button>
                         <button onClick={onDuplicate}>Duplicate</button>
                         <button onClick={onDelete}>Delete project</button>
                     </div>

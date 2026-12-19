@@ -5,7 +5,7 @@ main:has(.session) { width:100%; padding:14px 18px 18px; margin:0; flex:1; displ
 header b:has(+ .project-title) { margin-right:0 }
 .project-title { min-width:0; margin-right:auto; gap:8px }
 .project-title::before { content:""; width:2px; height:24px; background:#16151966; transform:rotate(18deg); margin:0 6px; flex:none }
-.project-title .loot { width:36px }
+.project-title .game-icon { width:36px }
 .project-title h1 { font-size:clamp(17px,1.6vw,23px); letter-spacing:-.045em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
 .copy-game { font-weight:850; padding:4px 12px; border:2px solid; border-radius:24px; margin-left:6px }
 .copy-game:hover { background:var(--yellow) }
@@ -50,7 +50,7 @@ header b:has(+ .project-title) { margin-right:0 }
 @media(max-width:540px) {
     .project-title { gap:4px }
     .project-title h1 { font-size:14px }
-    .project-title .loot { display:none }
+    .project-title .game-icon { display:none }
     .project-title::before { height:16px; margin:0 3px }
     .copy-game { margin:0; padding:3px 6px; font-size:12px }
     header:has(.project-title) .logo { font-size:0; gap:0 }

@@ -1,0 +1,62 @@
+.dashboard-hero {
+    position:relative;
+    isolation:isolate;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    container-type:inline-size;
+    padding-block:14px 32px;
+}
+.dashboard-hero::before,.dashboard-hero::after {
+    content:"";
+    position:absolute;
+    inset:-54px 0 -95px;
+    pointer-events:none;
+    z-index:-1;
+    background:radial-gradient(ellipse at center,#7a41d641,transparent 71%);
+}
+.dashboard-hero::after {
+    background:radial-gradient(#b893ff50 1px,transparent 1.5px) center / 18px 18px;
+    mask-image:radial-gradient(ellipse at center,transparent 26%,black 47%,transparent 71%);
+}
+.dashboard-hero + form { position:relative }
+.intro .dashboard-hero h1 {
+    font-size:clamp(28px,5.6cqw,60px);
+    margin:0;
+    text-align:left;
+}
+.dashboard-hero h1 span {
+    position:relative;
+    color:var(--yellow);
+}
+.dashboard-hero h1 span::after {
+    content:"";
+    position:absolute;
+    inset:103% -4% auto;
+    height:.16em;
+    border-radius:50%;
+    border-top:.09em solid currentColor;
+    transform:rotate(-4deg);
+}
+.hop-orbit {
+    width:clamp(112px,22cqw,225px);
+    position:relative;
+    flex:none;
+    margin:-40px 1.5cqw -32px 0;
+    aspect-ratio:4/3;
+    background:radial-gradient(closest-side,#a466fe98,transparent);
+}
+.hop-orbit svg,.hop-orbit img { position:absolute; inset:0; width:100% }
+.hop-orbit img {
+    margin:auto;
+    width:72%;
+    filter:drop-shadow(0 7px 5px #14052899);
+}
+@container (max-width:510px) {
+    .intro .dashboard-hero h1 { max-width:6em; font-size:clamp(22px,7cqw,34px); text-wrap:balance }
+    .hop-orbit { width:35cqw; margin-block:-22px -24px }
+}
+@media(prefers-reduced-motion:no-preference) {
+    .hop-orbit svg { animation:orbit-drift 5s ease-in-out alternate infinite }
+    @keyframes orbit-drift { from { transform:rotate(-5deg) } to { transform:rotate(9deg) } }
+}

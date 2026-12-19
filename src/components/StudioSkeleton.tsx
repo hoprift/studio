@@ -27,12 +27,12 @@ export function StudioSkeleton() {
                         <i/>
                         <div className="prompt"><i/><div className="row"><i/><i/></div></div>
                     </div>
-                    <div className="row"><i/><i/></div>
+                    <div className="row"><i/></div>
                     <div className="cards">
                         {[1,2,3].map(key => <div className="tile" key={key}>
                             <i className="art"/>
                             <div className="details"><i/><i/></div>
-                            <div className="tools"><i/><i/></div>
+                            <div className="tools"><i/></div>
                         </div>)}
                     </div>
                 </div>}

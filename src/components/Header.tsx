@@ -1,3 +1,4 @@
+import { GameIcon } from './GameIcon'
 import type { Profile } from '../lib/model'
 import { PlayerAvatar } from './PlayerAvatar'
 import { platform } from '../lib/session'
@@ -17,8 +18,8 @@ export function Header({account,runs=0,children,loading}:{account?:Profile,runs?
                 <i className="loot coin"/>{number.format(account.credits)}
                 <span id="usage" role="tooltip">
                     <span><i className="loot coin"/>Tokens left<strong>{number.format(account.credits)}</strong></span>
-                    <span><i className={'loot '+art}/>Plan<strong>{account.plan}</strong></span>
-                    <span><i className="loot console"/>Usage<strong>{number.format(runs)} {runs===1?'playtest':'playtests'}</strong></span>
+                    <span>{art==='console'?<GameIcon/>:<i className={'loot '+art}/>}Plan<strong>{account.plan}</strong></span>
+                    <span><GameIcon/>Usage<strong>{number.format(runs)} {runs===1?'playtest':'playtests'}</strong></span>
                     <small>View plans ↗</small>
                 </span>
             </a>}

@@ -34,6 +34,7 @@ export async function alpine(page:Page,project:()=>Promise<WorldProject>,win:()=
     assert.deepEqual(second.layout.items.at(-1),{x:0,z:10,kind:'bench',angle:45,scale:1.1,solid:false})
     assert.notEqual(first.pin.manifestHash,second.pin.manifestHash)
     await win()
+    await click('Settings')
     await click('History')
     await click('Restore version 1')
     assert.deepEqual(await ready(1),first)

@@ -63,27 +63,58 @@ header b { background:var(--ink); color:white; padding:4px 11px; border-radius:9
 }
 main { padding-block:clamp(32px,5vw,64px) 80px }
 .row,.tools { justify-content:space-between; flex-wrap:wrap }
-.action,.tile { background:var(--surface); border:2px solid var(--line); border-radius:18px; box-shadow:3px 4px var(--shadow) }
+.action { background:var(--surface); border:2px solid var(--line); border-radius:18px; box-shadow:3px 4px var(--shadow) }
 .action { display:inline-block; padding:12px 21px; border-radius:28px; font-weight:900; white-space:nowrap }
 .primary { color:var(--ink); background:var(--purple) }
 .note,.details > span { color:var(--muted); margin:10px 0 0 }
 .cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; margin-top:22px }
 .back { margin-bottom:20px }
 
-.tile { overflow:hidden }
-.back,.tools button { font-weight:850 }
+.back { font-weight:850 }
 .back:hover { text-decoration:underline }
-.art { width:100%; aspect-ratio:2; border-bottom:2px solid; overflow:hidden }
-.details { padding:18px; text-transform:capitalize }
-.details h3 { margin-bottom:5px; text-transform:none }
-.tools { margin:0 16px; padding:12px 0; border-top:1px solid var(--line); font-size:14px }
-.tools button:first-child { color:var(--ink); background:var(--purple); padding:6px 12px; border-radius:20px }
-.tools button:last-child { color:#cebaff }
-input[type=search] { background:var(--field); border:2px solid var(--line); border-radius:26px; padding:10px 18px; width:min(240px,100%) }
+.game-icon { flex:none; filter:drop-shadow(0 2px 2px #09042155) }
+.projects-heading { font-size:clamp(24px,3vw,34px) }
+.tile {
+    --accent:#ff988c;
+    display:flex; flex-direction:column; position:relative; isolation:isolate; overflow:hidden;
+    background:linear-gradient(150deg,color-mix(in srgb,var(--accent) 25%,#16131f),#201c2b 82%);
+    border:0; border-radius:22px; box-shadow:0 10px 24px #06021455,inset 0 0 0 1px #ffffff18;
+}
+.tile[data-theme=Ocean] { --accent:#65dcff }
+.tile[data-theme=Forest] { --accent:#68f4bb }
+.art { width:100%; aspect-ratio:2; overflow:hidden; mask-image:linear-gradient(black 80%,transparent) }
+.details { display:flex; align-items:center; gap:10px; padding:12px 18px 18px; flex:1 }
+.details .game-icon { width:42px }
+.details > div { min-width:0 }
+.details span { display:block; font-size:14px; color:#e0dcea; margin-top:5px }
+.details span::first-letter { text-transform:uppercase }
+.open-project { text-align:left; letter-spacing:inherit; overflow-wrap:anywhere; max-width:100% }
+.open-project::after { content:""; position:absolute; inset:0; z-index:1 }
+.tile:is(:hover,:focus-within) { outline:3px solid var(--accent); outline-offset:3px }
+.play-project {
+    position:relative; z-index:2; display:flex; align-items:center; justify-content:center; gap:8px;
+    margin:0 18px 18px; padding:10px; border-radius:14px; background:#faf8ff; color:var(--ink); font-weight:950;
+}
+.play-project:is(:hover,:focus-visible) { background:var(--yellow) }
+.skeleton .tools { margin:0 18px 18px }
+@media(prefers-reduced-motion:no-preference) {
+    .tile { transition:transform .24s ease-out }
+    .art svg { transition:transform .45s ease-out }
+    .tile:is(:hover,:focus-within) { transform:translateY(-5px) scale(1.015) }
+    .tile:is(:hover,:focus-within) .art svg { transform:scale(1.08) }
+    @supports (animation-timeline:view()) {
+        article.tile {
+            animation:reveal-game linear both;
+            animation-timeline:view();
+            animation-range:entry 0% entry 55%;
+        }
+        @keyframes reveal-game { from { translate:0 24px; scale:.95; opacity:.5 } to { translate:0; scale:1; opacity:1 } }
+    }
+}
 [role=alert] { color:var(--ink); padding:14px; background:#ffb6c4; border-radius:12px }
 @media(prefers-reduced-motion:no-preference) {
-    .tile,.action { transition:transform .18s,background .18s }
-    .tile:hover,.action:hover { transform:translateY(-3px) }
+    .action { transition:transform .18s,background .18s }
+    .action:hover { transform:translateY(-3px) }
     .action:hover { background:#c9afff }
     .library,.game-editor,.session { animation:enter .22s ease-out }
     @keyframes enter { from { opacity:0; transform:translateY(6px) } }
@@ -134,7 +165,7 @@ header b { margin-right:auto }
 #usage { display:none; position:absolute; top:100%; right:0; width:270px; padding:12px; color:var(--text); background:var(--surface); border:1px solid var(--line); border-radius:18px; box-shadow:0 14px 36px #0006; font-size:14px }
 .balance:is(:hover,:focus) #usage { display:block }
 #usage span { display:flex; gap:8px; align-items:center; padding:5px 0 }
-#usage .loot { width:40px }
+#usage .loot,#usage .game-icon { width:40px }
 #usage strong { margin-left:auto }
 #usage span:nth-child(2) strong { text-transform:capitalize }
 #usage small { display:block; padding:10px 6px 2px; border-top:1px solid var(--line); color:#cdb6ff; text-align:right }
@@ -148,20 +179,15 @@ header b { margin-right:auto }
 .sidebar button span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 .sidebar svg { flex:none }
 .sidebar h3 { font:800 12px 'DM Sans Variable',sans-serif; text-transform:uppercase; color:var(--muted); letter-spacing:.1em; margin:24px 12px 8px }
-.lists { flex:1; overflow:auto; scrollbar-width:thin; border-bottom:1px solid var(--line); margin-bottom:8px }
+.lists { flex:1; overflow:auto; scrollbar-width:thin; margin-bottom:8px }
 .mini { width:26px; height:22px; background:var(--line); border-radius:6px; flex:none; overflow:hidden }
-.mini svg { height:100%; width:auto; transform:translateX(-20%) }
 .sidebar .toggle,.scrim { display:none }
 .library { width:min(1100px,91%); margin:auto }
 .intro { margin:clamp(10px,4vh,60px) auto clamp(48px,9vh,100px); text-align:center }
-.intro h1 { margin-bottom:30px; font-size:clamp(32px,4vw,52px) }
 .empty { display:grid; justify-items:center; padding:26px; border:1px dashed var(--line); border-radius:18px; margin-top:22px; gap:10px; color:var(--muted) }
-.empty .loot { width:96px }
+.empty .game-icon { width:96px }
 .entry { display:block; width:100%; padding:18px; text-align:left; border-bottom:1px solid var(--line); overflow-wrap:anywhere }
 .library .note { font-size:13px; margin-top:20px }
-.tile .tools button { flex:1; border-radius:20px; padding:8px }
-.tile .tools button:hover { background:#cbb6ff; color:var(--ink) }
-.tile .tools button:last-child { border:1px solid #675686 }
 @media(max-width:1100px) {
     :root { --rail:56px }
     .sidebar { padding:10px 6px }
@@ -183,7 +209,7 @@ header b { margin-right:auto }
     header b { padding:3px 5px; font-size:11px }
     .logo { font-size:19px; gap:2px }
     .logo svg { width:23px }
-    .row input { min-width:0 }
+
 }
 @media(max-width:420px) {
     .logo { font-size:16px }

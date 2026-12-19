@@ -13,7 +13,6 @@
 .skeleton .prompt { display:grid; gap:74px; border-color:var(--line) }
 .skeleton .prompt > i { width:64%; margin:10px 5px 0; height:16px }
 .skeleton .row i { width:min(40%,160px); height:26px }
-.skeleton .row i + i { width:min(100%,240px); height:47px; border-radius:26px; background:#292634 }
 .skeleton .prompt .row i { width:min(45%,140px); height:43px; border-radius:24px }
 .skeleton .prompt .row i:last-child { background:#534176 }
 .skeleton .art { height:auto; border:0; border-radius:0; background:#302c3f }

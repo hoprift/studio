@@ -1,3 +1,6 @@
+import { DashboardHero } from './components/DashboardHero'
+import { GameIcon } from './components/GameIcon'
+import { DeleteDialog } from './components/DeleteDialog'
 import {isIsland,isWorld} from '../player/definition'
 import {worldPrompt,islandPrompt,makeWorld,makeIsland} from './lib/island'
 import { useEffect, useRef, useState } from 'react'
@@ -7,9 +10,10 @@ import { Cover } from './components/Cover'
 import { Header } from './components/Header'
 import { StudioSkeleton } from './components/StudioSkeleton'
 import { Composer } from './components/Composer'
-import { Icon, Workspace, type Tab } from './components/Workspace'
+import { GearIcon } from './components/GearIcon'
+import { Workspace, type Tab } from './components/Workspace'
 import { applyPrompt } from './lib/prompt'
-import { Store } from './lib/store'
+import { Store, copyTitle } from './lib/store'
 import { ContextMenu, ChatIcon, chatName, type Popup } from './components/ContextMenu'
 import type { ChatOptions, Thread } from './lib/model'
 
@@ -34,12 +38,12 @@ export function Studio({user}:{user:Profile}) {
     const [{id,tab,thread},setRoute] = useState(route)
     const [expanded,setExpanded] = useState(false)
     const [popup,setPopup]=useState<Popup>()
+    const [deletion,setDeletion]=useState<{kind:'project'|'chat',name:string,run:()=>void}>()
     useEffect(() => {
-        function navigate() { setPopup(undefined); setRoute(route()); setExpanded(false) }
+        function navigate() { setDeletion(undefined); setPopup(undefined); setRoute(route()); setExpanded(false) }
         window.addEventListener('popstate',navigate)
         return () => window.removeEventListener('popstate',navigate)
     },[])
-    const [query,setQuery] = useState('')
     function loaded(items:Project[]) {
         if (!live.current) return
         setProjects(items)
@@ -107,21 +111,26 @@ export function Studio({user}:{user:Profile}) {
             }
             const created=await store.save('create',project,undefined,island?'marea':world?{prompt}:undefined)
             loaded([created,...projects!])
-            setQuery('')
             open(created.id,world||island?'Chat':created.definition?'Play':'Chat')
         })
     }
     function duplicate(project:Project) {
         return write(async()=>{
-            const copy=await store.save('duplicate',project)
+            let copy=await store.save('duplicate',project)
+            if(store.remote) {
+                const title=copyTitle(project.title,projects!)
+                if(copy.title!==title) {
+                    // The account bridge duplicates by ID and cannot take a title.
+                    loaded([copy,...projects!])
+                    copy=await store.save('update',{...copy,title})
+                }
+            }
             loaded([copy,...projects!])
-            setQuery('')
             open(copy.id)
         })
     }
     const current = projects.find(p => p.id === id)
     const runs = projects.reduce((sum,p) => sum+p.runs,0)
-    const visible = projects.filter(p => p.title.toLowerCase().includes(query.trim().toLowerCase()))
     const threads:Thread[] = current ? [
         ...(current.chat?.length ? [{...current.mainChat,id:'',turns:current.chat}] : []),
         ...(current.threads ?? []).filter(t=>t.turns.length)
@@ -149,11 +158,11 @@ export function Studio({user}:{user:Profile}) {
         requestAnimationFrame(()=>document.getElementById('idea')?.focus())
     }
     function deleteProject(project:Project) {
-        if (confirm('Delete “'+project.title+'” and all its chats and history?')) void write(async()=>{
+        setDeletion({kind:'project',name:project.title,run:()=>write(async()=>{
             await store.save('delete',project)
             loaded(projects!.filter(p=>p.id!==project.id))
             if (id===project.id) open()
-        })
+        })})
     }
     function projectMenu(e:React.MouseEvent,project:Project) {
         e.preventDefault()
@@ -180,18 +189,19 @@ export function Studio({user}:{user:Profile}) {
         }
         return <ContextMenu {...common} actions={[
             {label:t.pinned?'Unpin chat':'Pin chat',run:()=>change({pinned:!t.pinned})}
-        ]} rename={name=>change({name})} customize={change} remove={async()=>{
-            if(!confirm('Delete chat “'+chatName(t)+'”?')) return
+        ]} rename={name=>change({name})} customize={change} remove={()=>setDeletion({kind:'chat',name:chatName(t),run:async()=>{
             const next=t.id ? {...project,threads:project.threads?.filter(item=>item.id!==t.id)}
                 : {...project,chat:[],mainChat:undefined}
             if(await update(next) && selected===t.id && route().id===id && route().thread===thread)
                 open(id,'Chat',threads.find(item=>item.id!==t.id)?.id ?? 'new')
-        }}/>
+        }})}/>
     }
     return <>
+        {deletion && <DeleteDialog kind={deletion.kind} name={deletion.name} onCancel={()=>setDeletion(undefined)}
+            onConfirm={()=>{setDeletion(undefined); deletion.run()}}/>}
         <Header account={user} runs={runs}>
             {current && <div className="project-title">
-                <i className="loot console" aria-hidden="true"/>
+                <GameIcon {...current}/>
                 <h1 title={current.title}>{current.title}</h1>
                 {tab==='Play' && <button className="copy-game" onClick={()=>open(id,'Chat',selected)}>
                     {isWorld(current.definition)||isIsland(current.definition)?'Chat':'Edit'}
@@ -230,21 +240,19 @@ export function Studio({user}:{user:Profile}) {
                     </> : <>
                         <h3>Projects</h3>
                         {projects.map(p=><button key={p.id} onContextMenu={e=>projectMenu(e,p)} title={p.title} aria-label={p.title} onClick={()=>open(p.id)}>
-                            <i className="mini"><Cover {...p}/></i><span>{p.title}</span>
+                            <GameIcon {...p}/><span>{p.title}</span>
                         </button>)}
                     </>}
                 </div>
-                {current && <button aria-label="History" aria-current={tab==='History'} onClick={()=>open(current.id,'History',selected)}>
-                    <Icon name="History"/><span>History</span>
-                </button>}
                 <button aria-label="Settings" aria-current={tab==='Settings'} onClick={()=>open(current?.id,'Settings',selected)}>
-                    <Icon name="Settings"/><span>Settings</span>
+                    <GearIcon/><span>Settings</span>
                 </button>
             </nav>
             <main>
             {error && <p role="alert">{error}</p>}
             {current ? <Workspace store={store} key={current.id} project={current} tab={tab} thread={selected}
                 onChange={update} onChat={()=>open(id,'Chat',selected)}
+                onHistory={()=>open(current.id,'History',selected)}
                 onDuplicate={()=>duplicate(current)}
                 onCreated={created=>{
                     if(route().id!==id || route().thread!==thread || route().tab!=='Chat') return
@@ -262,31 +270,30 @@ export function Studio({user}:{user:Profile}) {
                     {projects.map(p=><button className="entry" key={p.id} onClick={()=>open(p.id,'Settings')}>{p.title} →</button>)}
                 </> : <>
                 <div className="intro">
-                    <h1>Build a new game</h1>
+                    <DashboardHero/>
                     <Composer onSend={(prompt,images,theme) => {
                         const {config,turn} = applyPrompt(prompt,undefined,theme)
                         return create(config,[{...turn,images}])
                     }}/>
                 </div>
-                <div className="row">
-                    <h2>Projects ({projects.length})</h2>
-                    <input type="search" placeholder="Search games" aria-label="Search games" value={query} onChange={e => setQuery(e.target.value)}/>
-                </div>
-                {!projects.length && <div className="empty"><i className="loot console"/>Your games will appear here.</div>}
+                <h2 className="projects-heading">Projects ({projects.length})</h2>
+                {!projects.length && <div className="empty"><GameIcon/>Your games will appear here.</div>}
                 <div className="cards">
-                    {visible.map(p => <article className="tile" key={p.id} onContextMenu={e=>projectMenu(e,p)}>
-                        <div>
-                            <div className="art"><Cover {...p}/></div>
-                            <div className="details"><h3>{p.title}</h3><span>{p.definition?'Kern course':p.mode} · {p.runs} {p.runs === 1 ? "playtest" : "playtests"}</span></div>
+                    {projects.map(p => <article className="tile" data-theme={p.theme} key={p.id} onContextMenu={e=>projectMenu(e,p)}>
+                        <div className="art"><Cover {...p}/></div>
+                        <div className="details">
+                            <GameIcon {...p}/>
+                            <div>
+                                <h3><button className="open-project" onClick={()=>open(p.id)}>{p.title}</button></h3>
+                                <span>{p.definition?'Kern course':p.mode} · {p.runs} {p.runs === 1 ? "playtest" : "playtests"}</span>
+                            </div>
                         </div>
-                        <div className="tools">
-                            <button onClick={() => open(p.id,"Play")}>▶ Play</button>
-                            <button onClick={() => open(p.id)}>Edit</button>
-
-                        </div>
+                        <button className="play-project" onClick={()=>open(p.id,'Play')}>
+                            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 2Q3 0 5 1L15 7Q16 8 15 9L5 15Q3 16 3 14Z"/></svg>
+                            Play
+                        </button>
                     </article>)}
                 </div>
-                {!!projects.length && !visible.length && <p>No matching games. <button className="back" onClick={() => setQuery('')}>Clear search</button></p>}
                 <p className="note">{store.remote?'Projects are saved to your Hoprift account.':'Local projects and chats stay in this browser. Forma islands also use local server storage.'}</p>
                 </>}
             </section>}

@@ -87,7 +87,6 @@ async function exercise(browser:Browser,api?:TestApi) {
         const page=await browser.newPage()
         page.setDefaultTimeout(9000)
         page.on('pageerror',e=>errors.push(e))
-        page.on('dialog',d=>d.accept())
         await page.route(platform+'/**',async route=>{
             const req=route.request()
             const url=new URL(req.url())
@@ -140,6 +139,7 @@ async function exercise(browser:Browser,api?:TestApi) {
     await b.getByText(/Project conflict/).waitFor()
     await b.reload()
     await b.locator('.play-preview[data-seconds="90"]').waitFor()
+    await click(b,'Settings')
     await click(b,'History')
     await click(b,'Restore version 1')
     await b.locator('.session[data-version="3"]').waitFor()
@@ -159,9 +159,10 @@ async function exercise(browser:Browser,api?:TestApi) {
     await click(b,'Settings')
     await click(b,'Duplicate')
     await b.waitForURL(u=>u.href!==url)
-    await b.locator('.session[data-version="1"]').waitFor()
+    await b.locator('.project-title h1').filter({hasText:'(copy)'}).waitFor()
     await click(b,'Settings')
     await click(b,'Delete project')
+    await b.getByRole('dialog').getByText('Delete',{exact:true}).click()
     await b.getByText('Projects (2)').waitFor()
     account.user='b'
     await a.frame({url:platform+'/account-bridge.html'})!.evaluate(()=>new BroadcastChannel('hoprift.account').postMessage('sync'))

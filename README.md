@@ -32,6 +32,20 @@ The local editor recognizes English and German keywords for the title, theme, mo
 
 [The player definition](player/definition.ts) pins Switchback revision 0 to Kern 0.21.0. Kern validates the package and runs `markerRound` at 60 Hz. The preview uses the in-memory Game SDK store.
 
+## Create and change worlds by prompt
+
+Describe the world in Studio. Try “Create a desert world with an oasis and four gates in any order”. In chat, send “Two gates are enough to win”. For the mountain example, ask for a snowy mountain pass with pine trees. Play the preview with ↑ and use **History** to restore an earlier version.
+
+Forma processes a limited set of commands and layouts until the language model is connected. Run `npm run test:world` and `npm run test:bend` for the prompt-only browser tests.
+
+## Marea with a Hoprift account
+
+Place Studio, hoprift, gameengine and agent-threejs-os next to each other. Install the npm dependencies in Studio, hoprift, gameengine/platform and agent-threejs-os. Use Node 25.8 or a compatible version with built-in SQLite. In gameengine/platform/api run `cargo build --locked`. The API reads `FORMA_ROOT` from its environment. Set it to the absolute path of agent-threejs-os when running the platform manually.
+
+From Studio run `npm run test:island:account` with Docker running, the postgres:16-alpine image, Edge and Brave installed. Set BRAVE_PATH if necessary. Keep ports 5189–5191 and 5194–5195 free. The test sets FORMA_ROOT automatically, creates two temporary accounts in an isolated database, switches browsers, checks version history, deletion and isolation and plays after restoring a PostgreSQL dump into a fresh database. Test accounts and backups disappear when the container stops.
+
+For a manual run, sign in through Hoprift, then enter “Build an island with a village and a harbor” in Studio. Press **Play**, hold ↑ through three gates and use the chat to send “Add four lanterns at the pier”. These commands use the Marea template. The account API stores private project revisions and verified game packages. The separate `?local` mode uses browser storage and local Forma files.
+
 ## Storage and accounts
 
 Local projects use the browser key `hoprift.studio.v1.offline` and retain up to 20 versions per project. Account mode keeps those projects separate. When the platform advertises `studioApi:1`, [the store](store.ts) sends requests to `/api/studio/projects` through the platform bridge. Writes include a UUID and, for existing projects, the expected server version. Reload after a conflict. Failed writes stay in account mode.

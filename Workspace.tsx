@@ -1,3 +1,4 @@
+import {isIsland,isWorld} from './player/definition'
 import { useEffect, useRef } from 'react'
 import { Editor } from './Editor'
 import { Preview } from './Preview'
@@ -17,7 +18,7 @@ type Props = {
     onChat:()=>void
     onDuplicate:()=>void
     onDelete:()=>void
-    onChange:(next:Project,restore?:number)=>Promise<boolean>
+    onChange:(next:Project,restore?:number,lighting?:{extra?:boolean,prompt:string})=>Promise<boolean>
 }
 
 const icons = {
@@ -48,16 +49,27 @@ export function Workspace({store,project:p,tab,thread,onChat,onChange,onDuplicat
     },[p.title])
     function send(prompt:string,images?:string[],theme?:Project['theme']) {
         const {config,turn} = applyPrompt(prompt,p,theme)
+        const island=isIsland(p.definition)
+        let lighting:{extra?:boolean,prompt:string}|undefined
         if (p.definition) {
             const seconds=Number(prompt.match(/\b(60|90)\b/)?.[1] ?? p.definition.seconds)
             Object.assign(config,{mode:p.mode,theme:p.theme,difficulty:p.difficulty,definition:{...p.definition,seconds}})
-            turn.reply=config.title+' · Switchback · '+seconds+'s. Change the title or choose 60 or 90 seconds.'
+            turn.reply=config.title+(island?' · Marea · ':isWorld(p.definition)?' · World · ':' · Switchback · ')+seconds+'s. Change the title or choose 60 or 90 seconds.'
+            if(isWorld(p.definition)&&config.title===p.title&&seconds===p.definition.seconds){
+                lighting={prompt}
+                turn.reply='Forma saved the updated world. You can play this version now.'
+            }
+            if(isIsland(p.definition) && /laterne|lantern|lights?|lampen/i.test(prompt)){
+                const extra=!/entfern|weniger|remove|delete|fewer/i.test(prompt)
+                if(extra!==p.definition.extra)lighting={extra,prompt}
+                turn.reply=(lighting?'Harbour updated':'No change')+' · '+(extra?'Four extra lanterns on the pier.':'Original six lanterns.')
+            }
         }
         const next = revise(p,config,prompt)
         const turns = [...chat,{...turn,images}]
-        return onChange(active ? {...next,threads:p.threads?.map(t=>t===active ? {...t,turns} : t)} : {...next,chat:turns})
+        return onChange(active ? {...next,threads:p.threads?.map(t=>t===active ? {...t,turns} : t)} : {...next,chat:turns},undefined,lighting)
     }
-    const suggestions = p.definition ? ['60 seconds','90 seconds'] : [
+    const suggestions = isIsland(p.definition)?[p.definition.extra?'Remove the pier lanterns':'Add four lanterns at the pier','90 seconds']:p.definition ? ['60 seconds','90 seconds'] : [
         p.mode === 'collect' ? 'Dodge spikes' : 'Collect stars',
         p.difficulty === 'Hard' ? 'Make it easier' : 'Make it harder',
         'Try ' + ({Ocean:'Sunset',Sunset:'Forest',Forest:'Ocean'})[p.theme],
@@ -65,15 +77,15 @@ export function Workspace({store,project:p,tab,thread,onChat,onChange,onDuplicat
     return <section className="session">
         <div className="project-bar">
             <h1>{p.title}</h1>
-            <small>{store.remote?'Hoprift account · v'+p.version:'Saved in this browser'}</small>
-            {tab==='Play' && <button className="copy-game" onClick={onChat}>Edit</button>}
+            <small>{store.remote?'Hoprift account · v'+p.version :isIsland(p.definition)||isWorld(p.definition)?'Local Forma · World r'+p.definition.pin.world.revision:'Saved in this browser'}</small>
+            {tab==='Play' && <button className="copy-game" onClick={onChat}>{isWorld(p.definition)||isIsland(p.definition)?'Chat':'Edit'}</button>}
         </div>
         <div className="workspace" data-view={tab}>
             {tab!=='Play' && <div className="panel">
                 <h2>{tab}</h2>
                 {tab === 'Settings' && <>
-                    <Editor key={p.updated} initial={p} onCancel={onChat}
-                        onSave={config => onChange(revise(p,config,'Edited settings'))}/>
+                    {!isWorld(p.definition)&&!isIsland(p.definition)&&<Editor key={p.updated} initial={p} onCancel={onChat}
+                        onSave={config => onChange(revise(p,config,'Edited settings'))}/>}
                     <div className="tools">
                         <button onClick={onDuplicate}>Duplicate</button>
                         <button onClick={onDelete}>Delete project</button>
@@ -82,7 +94,7 @@ export function Workspace({store,project:p,tab,thread,onChat,onChange,onDuplicat
                 {tab === 'History' && <History store={store} project={p} onChange={onChange}/>}
                 <div className="conversation" hidden={tab !== 'Chat'}>
                     <div className="log" role="log" aria-label="Project chat" ref={log}>
-                        {!chat.length && <p>{p.definition ? 'Drive through all three gates in order. Choose a duration or rename your game.' : 'What would you like to change? Try “Rename it Star Quest” or choose a suggestion below.'}</p>}
+                        {!chat.length && <p>{isWorld(p.definition)?'Describe a change to this world.':p.definition ? 'Drive through all three gates in order. Choose a duration or rename your game.' : 'What would you like to change? Try “Rename it Star Quest” or choose a suggestion below.'}</p>}
                         {chat.map(({prompt,reply,images},i) => <div key={i}>
                             <p>{images?.map((src,j)=><img key={j} className="reference" src={src} alt="Color reference"/>)}{prompt}</p>
                             <div className="reply"><img src="/icon.svg" width="30" height="30" alt="Studio"/>
@@ -90,14 +102,14 @@ export function Workspace({store,project:p,tab,thread,onChat,onChange,onDuplicat
                             </div>
                         </div>)}
                     </div>
-                    <div className="suggestions">
+                    {!isWorld(p.definition)&&!isIsland(p.definition)&&<div className="suggestions">
                         {suggestions.map(text => <button key={text} onClick={() => send(text)}>{text}</button>)}
-                    </div>
+                    </div>}
                     <Composer key={thread} compact onSend={send}/>
-                    <small>{p.definition?'Local commands · Title & duration':'Local commands · Title, mode, theme & difficulty'}</small>
+                    <small>{isWorld(p.definition)?'Local commands · Terrain, props and goals':isIsland(p.definition)?'Local commands · Pier lanterns, title & duration':p.definition?'Local commands · Title & duration':'Local commands · Title, mode, theme & difficulty'}</small>
                 </div>
             </div>}
-            <Preview project={p} onChange={onChange}/>
+            <Preview account={store.remote?store.code:undefined} project={p} onChange={onChange}/>
         </div>
     </section>
 }

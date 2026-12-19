@@ -1,3 +1,4 @@
+import {isIsland,isWorld} from './player/definition'
 import type { Store } from './store'
 import { useRef,useState,useEffect } from 'react'
 import { revise, versionLimit, versionsOf, type Project,type Version } from './model'
@@ -25,7 +26,7 @@ export function History({store,project,onChange}:{store:Store,project:Project,on
         <ol ref={list} aria-label="Saved versions" tabIndex={0}>
             {versions.map(({number,label,saved,config},index) => {
                 const same = config.title === project.title && config.theme === project.theme &&
-                    config.mode === project.mode && config.difficulty === project.difficulty && config.definition?.seconds===project.definition?.seconds
+                    config.mode === project.mode && config.difficulty === project.difficulty && config.definition?.seconds===project.definition?.seconds && config.definition?.pin.manifestHash===project.definition?.pin.manifestHash
                 return <li key={number} aria-current={index === 0 ? 'true' : undefined}>
                     <div className="version-meta">
                         <b>v{number}</b>
@@ -39,7 +40,7 @@ export function History({store,project,onChange}:{store:Store,project:Project,on
                             }}>Restore</button>}
                     </div>
                     <h3>{config.title}</h3>
-                    <div>{config.definition ? `Switchback · ${config.definition.seconds}s` : `${config.theme} · ${config.mode} · ${config.difficulty}`}</div>
+                    <div>{isWorld(config.definition)?config.definition.layout.name+' · World r'+config.definition.pin.world.revision:isIsland(config.definition)?`Marea r${config.definition.pin.world.revision} · ${config.definition.seconds}s`:config.definition ? `Switchback · ${config.definition.seconds}s` : `${config.theme} · ${config.mode} · ${config.difficulty}`}</div>
                     <small>{label}</small>
                 </li>
             })}

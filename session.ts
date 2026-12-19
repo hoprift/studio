@@ -3,8 +3,8 @@ import { parseProjects } from './model'
 
 export const platform = import.meta.env.DEV ? 'http://127.0.0.1:5189' : 'https://hoprift.ahsmus.com'
 
-export type Action='list'|'get'|'create'|'update'|'duplicate'|'delete'|'versions'|'restore'
-type ResponseData={projects?:unknown,project?:unknown,versions?:unknown,ok?:boolean}
+export type Action='list'|'get'|'create'|'update'|'duplicate'|'delete'|'versions'|'restore'|'island'
+type ResponseData={projects?:unknown,project?:unknown,versions?:unknown,ok?:boolean,files?:Record<string,string>}
 type Pending={finish:(status:number,data:ResponseData|null)=>void}
 const pending=new Map<string,Pending>()
 let active:{code:string,frame:HTMLIFrameElement}|undefined
@@ -18,12 +18,12 @@ export function request(code:string,action:Action,payload:object={},requestId:st
     return new Promise<ResponseData>((resolve,reject)=>{
         const target=active?.frame.contentWindow
         if (!target || active?.code!==code || pending.has(requestId)) return reject(Error('Account unavailable'))
-        const timer=setTimeout(()=>finish(0,null),15000)
+        const timer=setTimeout(()=>finish(0,null),40000)
         function finish(status:number,data:ResponseData|null) {
             clearTimeout(timer)
             pending.delete(requestId)
             if (Number.isInteger(status) && status>=200 && status<300 && data) resolve(data)
-            else reject(Error(status===409 ? 'Project conflict. Reload to see the latest saved version.' :
+            else reject(Error(status===400&&Object.hasOwn((payload as {project?:object}).project??{},'forma')?'Forma could not apply that request. Try a supported world change.':status===409 ? 'Project conflict. Reload to see the latest saved version.' :
                 status===401 ? 'Account changed. Reload Studio.' : 'Project request failed. Check your connection and reload.'))
         }
         pending.set(requestId,{finish})

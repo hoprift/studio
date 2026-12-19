@@ -1,3 +1,5 @@
+import {makeWorld,makeIsland} from './island'
+import {isIsland,isWorld} from './player/definition'
 import {parseProjects,readProjects,versionsOf,type Project,type Version} from './model'
 import {request} from './session'
 
@@ -32,7 +34,7 @@ export class Store {
             return {number:version,saved,config,label:'Saved project'}
         })
     }
-    async save(action:'create'|'update'|'duplicate'|'restore'|'delete',p:Project,version?:number) {
+    async save(action:'create'|'update'|'duplicate'|'restore'|'delete',p:Project,version?:number,forma?:'marea'|boolean|{prompt:string}) {
         // Normalize optional fields before crossing the JSON-only account bridge.
         const [project]=parseProjects(JSON.stringify([p]))
         const id=p.id
@@ -44,6 +46,8 @@ export class Store {
                 const {title,mode,difficulty,theme,definition}=project
                 const copy={id:newId,title:title.slice(0,41)+' (copy)',mode,difficulty,theme,definition,
                     updated:Date.now(),runs:0,best:0,chat:[]}
+                if(isWorld(definition)) copy.definition={...await makeWorld(newId,definition.layout),seconds:definition.seconds}
+                if(isIsland(definition)) copy.definition={...await makeIsland(newId,definition.extra),seconds:definition.seconds}
                 localStorage.setItem(this.key,JSON.stringify([copy,...all]))
                 return copy
             }
@@ -52,6 +56,7 @@ export class Store {
             return project
         }
         delete project.versions
+        if(forma!==undefined) Object.assign(project,{forma})
         const base={id,baseVersion:p.version}
         const payload={
             create:{project},update:{...base,project},duplicate:{...base,newId},

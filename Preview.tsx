@@ -1,3 +1,4 @@
+import {isIsland,isWorld} from './player/definition'
 import { useEffect, useRef, useState } from 'react'
 import { Player } from './Player'
 import { Game } from './Game'
@@ -23,7 +24,7 @@ function Control({label, icon, active, onClick}: {
     </button>
 }
 
-export function Preview({project, onChange}: {project:Project, onChange:(next:Project)=>Promise<boolean>}) {
+export function Preview({account, project, onChange}: {account?:string, project:Project, onChange:(next:Project)=>Promise<boolean>}) {
     const root = useRef<HTMLElement>(null)
     const [phone,setPhone] = useState(false)
     const [round,setRound] = useState(0)
@@ -71,7 +72,7 @@ export function Preview({project, onChange}: {project:Project, onChange:(next:Pr
         </div>
         <div className="preview-viewport">
             <div className="preview-screen" data-phone={phone}>
-                {project.definition ? <Player key={round+'-'+project.definition.seconds} id={project.id} definition={project.definition}
+                {project.definition ? <Player key={project.id+round+'-'+project.definition.seconds+project.definition.pin.manifestHash} account={account} id={project.id} definition={project.definition}
                     onStart={() => onChange({...project,runs:project.runs+1})}
                     onFinish={score => onChange({...project,best:Math.max(project.best,score)})}/> :
                 <Game key={round} game={project}
@@ -80,7 +81,7 @@ export function Preview({project, onChange}: {project:Project, onChange:(next:Pr
             </div>
         </div>
         <div className="preview-stats">
-            <span>{project.definition ? 'Switchback · '+project.definition.seconds+'s · ↑ Drive · ↓ Reverse · ← → Steer' : `${project.theme} · ${project.mode} · ${project.difficulty}`}</span>
+            <span>{project.definition ? (isWorld(project.definition)?'World r'+project.definition.pin.world.revision+' · ':isIsland(project.definition)?'Marea r'+project.definition.pin.world.revision+' · ':'Switchback · ')+project.definition.seconds+'s · ↑ Drive · ↓ Reverse · ← → Steer' : `${project.theme} · ${project.mode} · ${project.difficulty}`}</span>
             <span>{project.runs} {project.runs === 1 ? 'playtest' : 'playtests'}</span>
             <strong>Best score {project.best}</strong>
         </div>

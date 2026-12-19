@@ -1,3 +1,6 @@
+import {revise,versionsOf} from './model'
+import {isIsland,isWorld} from './player/definition'
+import {worldPrompt,islandPrompt,makeWorld,makeIsland} from './island'
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { platform, watchProfile } from './session'
@@ -85,10 +88,27 @@ function Studio({user}:{user:Profile}) {
         const {title,theme,mode,difficulty,definition} = config
         const project = {title,theme,mode,difficulty,definition,chat,id:crypto.randomUUID(),updated:Date.now(),runs:0,best:0}
         return write(async()=>{
-            const created=await store.save('create',project)
+            const prompt=chat[0]?.prompt
+            const island=(store.remote || (import.meta.env.DEV && user.code==='offline')) && !!prompt && islandPrompt(prompt)
+            const world=!island && (store.remote || (import.meta.env.DEV && user.code==='offline')) && !!prompt && worldPrompt(prompt)
+            if(world){
+                if(!store.remote){
+                    const def=await makeWorld(project.id,undefined,undefined,prompt)
+                    project.definition=def
+                    project.title=def.layout.name
+                }
+                chat[0].reply='Forma built the world. Try a playtest or describe a change.'
+            }
+            if(island){
+                if(!store.remote) project.definition=await makeIsland(project.id)
+                project.title='Marea · Lantern Run'
+                project.theme='Ocean'
+                chat[0].reply='Marea · Village, harbour, six lanterns and three gates. Try “Add four lanterns at the pier”.'
+            }
+            const created=await store.save('create',project,undefined,island?'marea':world?{prompt}:undefined)
             loaded([created,...projects!])
             setQuery('')
-            open(created.id,definition?'Play':'Chat')
+            open(created.id,world||island?'Chat':created.definition?'Play':'Chat')
         })
     }
     function duplicate(project:Project) {
@@ -104,9 +124,20 @@ function Studio({user}:{user:Profile}) {
     const visible = projects.filter(p => p.title.toLowerCase().includes(query.trim().toLowerCase()))
     const threads = current ? [{id:'',turns:current.chat ?? []},...current.threads ?? []] : []
     const selected = threads.find(t=>t.id===thread)?.id ?? ''
-    function update(next:Project,restore?:number) {
+    function update(next:Project,restore?:number,lighting?:{extra?:boolean,prompt:string}) {
         return write(async()=>{
-            const saved=await store.save(restore && store.remote?'restore':'update',next,restore)
+            if(!store.remote&&lighting&&isWorld(next.definition)){
+                const base=Math.max(next.worldHead??0,...versionsOf(next).map(v=>v.config.definition?.pin.world.revision??0))
+                const changed=await makeWorld(next.id,next.definition.layout,{base,revision:next.definition.pin.world.revision},lighting.prompt)
+                next=revise(next,{...next,definition:{...changed,seconds:next.definition.seconds}},lighting.prompt)
+                next.worldHead=changed.pin.world.revision
+            }
+            if(!store.remote && lighting && isIsland(next.definition)){
+                const base=Math.max(...versionsOf(next).map(v=>v.config.definition?.pin.world.revision??0))
+                const changed=await makeIsland(next.id,lighting.extra,{base,revision:next.definition.pin.world.revision})
+                next=revise(next,{...next,definition:{...changed,seconds:next.definition.seconds}},lighting.prompt)
+            }
+            const saved=await store.save(restore && store.remote?'restore':'update',next,restore,lighting&&isWorld(next.definition)?{prompt:lighting.prompt}:lighting?.extra)
             loaded([saved,...projects!.filter(p=>p.id!==saved.id)])
         })
     }
@@ -196,7 +227,7 @@ function Studio({user}:{user:Profile}) {
                     </article>)}
                 </div>
                 {!!projects.length && !visible.length && <p>No matching games. <button className="back" onClick={() => setQuery('')}>Clear search</button></p>}
-                <p className="note">{store.remote?'Projects are saved to your Hoprift account.':'Projects, chats and playtests are saved in this browser only.'}</p>
+                <p className="note">{store.remote?'Projects are saved to your Hoprift account.':'Local projects and chats stay in this browser. Forma islands also use local server storage.'}</p>
                 </>}
             </section>}
             </main>

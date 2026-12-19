@@ -10,6 +10,7 @@ export type Version = { number:number, saved:number, label:string, config:GameCo
 export type Turn = { prompt:string, reply:string, images?:string[] }
 export type Thread = { id:string, turns:Turn[] }
 export type Project = GameConfig & {
+    worldHead?:number
     version?:number
     versions?: Version[]
     chat?: Turn[]
@@ -39,7 +40,7 @@ export function revise(project:Project, config:GameConfig, label:string):Project
     const next = snapshot(config)
     if (!!next.definition!==!!project.definition) throw Error('Cannot change game type')
     if (next.title === project.title && next.mode === project.mode &&
-        next.difficulty === project.difficulty && next.theme === project.theme && next.definition?.seconds===project.definition?.seconds) return project
+        next.difficulty === project.difficulty && next.theme === project.theme && next.definition?.seconds===project.definition?.seconds && next.definition?.pin.manifestHash===project.definition?.pin.manifestHash) return project
     const history = versionsOf(project)
     const updated = Date.now()
     const version = {number:history[0].number + 1, saved:updated, label:label.slice(0,120), config:next}

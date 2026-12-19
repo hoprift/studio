@@ -1,8 +1,11 @@
+import {packaged} from './player/definition'
+import {request} from './session'
+import {islandFiles} from './island'
 import { useEffect, useRef, useState } from 'react'
 import { validDefinition, type Definition } from './player/definition'
 
-const origin=import.meta.env.DEV ? 'http://localhost:5195' : 'https://preview.hoprift.ahsmus.com'
-type Props={id:string,definition:Definition,onStart:()=>void,onFinish:(score:number)=>void}
+const origin=import.meta.env.DEV ? (import.meta.env.LOCAL_PLAYER || 'http://localhost:5195') : 'https://preview.hoprift.ahsmus.com'
+type Props={account?:string,id:string,definition:Definition,onStart:()=>void,onFinish:(score:number)=>void}
 
 export function Player(props:Props) {
     const frame=useRef<HTMLIFrameElement>(null)
@@ -11,7 +14,7 @@ export function Player(props:Props) {
     const [error,setError]=useState(false)
     useEffect(()=>{
         const child=frame.current!
-        const {id,definition}=callbacks.current
+        const {id,definition,account}=callbacks.current
         if (!validDefinition(definition) || location.origin===origin) return setError(true)
         let phase='loading'
         const timer=setTimeout(()=>setError(true),15000)
@@ -34,9 +37,19 @@ export function Player(props:Props) {
             }
         }
         window.addEventListener('message',receive)
-        child.onload=()=>child.contentWindow?.postMessage({type:'player.open',projectId:id,definition},origin)
+        let live=true
+        child.onload=async()=>{
+            try{
+                const files=!packaged(definition)?undefined:account?
+                    (await request(account,'island',{id,hash:definition.pin.manifestHash})).files:
+                    await islandFiles(id,definition)
+                if(packaged(definition)&&!files)throw Error('Missing island')
+                if(live)child.contentWindow?.postMessage({type:'player.open',projectId:id,definition,...(files?{files}:{})},origin)
+            }catch{if(live)setError(true)}
+        }
         child.src=origin+'/'
         return ()=>{
+            live=false
             child.onload=null
             clearTimeout(timer)
             window.removeEventListener('message',receive)

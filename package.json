@@ -4,11 +4,13 @@
     "@fontsource/archivo-black": "^5.3.1",
     "@kern/runtime": "file:vendor/kern-runtime-0.21.0.tgz",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
     "playwright-core": "^1.66.1",
     "typescript": "^7.1.2",
     "vite": "^8.4.4"
@@ -18,7 +20,12 @@
     "build": "tsc -p . && vite build && vite build --config player.config.ts",
     "dev": "node dev.mjs",
     "preview": "vite preview",
-    "test": "node test.mjs"
+    "test": "node test.mjs",
+    "dev:island": "node dev.mjs --island",
+    "test:island:account": "node island-account-test.mjs",
+    "test:bend": "node bend-test.mjs",
+    "test:world": "node world-test.mjs",
+    "test:island": "node island-test.mjs"
   },
   "type": "module",
   "name": "studio"

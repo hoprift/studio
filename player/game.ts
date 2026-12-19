@@ -4,13 +4,16 @@ import {createPreviewGame} from '../vendor/hoprift-sdk/game.js'
 import {rules,type Definition} from './definition'
 
 export async function mount(id:string,def:Definition,signal:AbortSignal,
-    send:(type:string,score?:number)=>void, fail:()=>void) {
+    send:(type:string,score?:number)=>void, fail:()=>void,files?:Record<string,string>) {
     const bytes=await fetch(wasm,{signal,credentials:'omit'})
     if (!bytes.ok) throw Error('Kern unavailable')
     const kern=await init(await bytes.arrayBuffer())
     if (kern.version!==def.kern) throw Error('Wrong Kern version')
+    const assets=new Map<string,Uint8Array<ArrayBuffer>>()
+    if(files)for(const [name,data] of Object.entries(files))assets.set(name,Uint8Array.from(atob(data),c=>c.charCodeAt(0)))
     const world=await kern.loadForma('/course/',def.pin,{spawnId:def.spawn,signal,
-        fetch:url=>fetch(url,{signal,credentials:'omit',redirect:'error'})})
+        fetch:url=>files ? Promise.resolve(new Response(assets.get(String(url).slice('/course/'.length))??null,
+             {status:assets.has(String(url).slice('/course/'.length))?200:404})) :fetch(url,{signal,credentials:'omit',redirect:'error'})})
     signal.throwIfAborted()
     const profile=world.layout.profile!
     const gates=def.goals.map(id=>profile.markers.find(m=>m.id===id && m.kind==='goal')!)
@@ -31,8 +34,11 @@ export async function mount(id:string,def:Definition,signal:AbortSignal,
         game.dispose()
         canvas.width=canvas.height=0
     },{once:true})
-    const c=canvas.getContext('2d')!
-    c.setTransform(20,0,0,20,600,320)
+    const island=files && profile.terrain?
+        await (await import('./island-view')).islandView(canvas,assets,profile.terrain,gates.map(g=>g.position),signal,markerRound.ordered):null
+    signal.throwIfAborted()
+    const c=island?null!:canvas.getContext('2d')!
+    if(!island)c.setTransform(20,0,0,20,600,320)
     function box(x:number,z:number,w:number,h:number,color:string,r=.25) {
         c.fillStyle=color
         c.beginPath()
@@ -42,7 +48,8 @@ export async function mount(id:string,def:Definition,signal:AbortSignal,
     function draw() {
         const state=game.round!
         hud.textContent=(state.phase==='won'?'You won! · ':state.phase==='timeout'?'Time up · ':'')+
-            Math.ceil((markerRound.limitTicks-state.elapsed)/game.tickRate)+'s · '+state.score+' / 3'
+            Math.ceil((markerRound.limitTicks-state.elapsed)/game.tickRate)+'s · '+state.score+' / '+markerRound.targetPoints
+        if(island){island(game.actorPosition(),angle,state.score,state.maskLow);return}
         box(0,0,60,32,'#252141',0)
         for(let x=-28;x<28;x+=2) for(let z=-14;z<14;z+=2) box(x,z,.13,.13,'#635a84')
         for(const wall of profile.colliders) {

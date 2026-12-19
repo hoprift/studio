@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict'
+import {join} from 'node:path'
+
+export async function alpine(page,project,win){
+    const click=name=>page.getByRole('button',{name,exact:true}).click()
+    const frame=page.frameLocator('iframe[title="Kern preview"]')
+    async function ready(n){
+        await page.locator('.preview-stats').getByText('World r'+n+' ·',{exact:false}).waitFor()
+        await frame.locator('#play:enabled').waitFor()
+        await page.locator('.studio[aria-busy=false]').waitFor()
+        const {definition}=await project()
+        assert.equal(definition.pin.world.id,'studio')
+        assert.equal(definition.pin.world.revision,n)
+        console.log('Frostpine',n,definition.layout.items.length,definition.pin.manifestHash)
+        return definition
+    }
+    await page.locator('#idea').fill('Erstelle einen verschneiten Bergpass mit Tannen und drei Toren.')
+    await click('Create game')
+    const first=await ready(1)
+    assert.equal(first.layout.items.length,32)
+    assert.equal(first.layout.markers[1].x,-11)
+    assert.equal(first.layout.markers[0].x,-24)
+    if(process.env.STUDIO_SHOTS)await page.screenshot({path:join(process.env.STUDIO_SHOTS,'frostpine-play.png')})
+    await win()
+    await page.reload()
+    assert.deepEqual(await ready(1),first)
+    await page.locator('#idea').fill('Füge eine Bank hinzu, 45 Grad gedreht, Größe 1,1 und ohne Kollision.')
+    await page.locator('#idea').press('Enter')
+    const second=await ready(2)
+    assert.deepEqual(second.layout.items.at(-1),{x:0,z:10,kind:'bench',angle:45,scale:1.1,solid:false})
+    assert.notEqual(first.pin.manifestHash,second.pin.manifestHash)
+    await win()
+    await click('History')
+    await click('Restore version 1')
+    assert.deepEqual(await ready(1),first)
+    return {first,second}
+}

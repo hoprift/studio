@@ -19,7 +19,7 @@ export function Header({account,runs=0,children,loading}:{account?:Profile,runs?
                 <span id="usage" role="tooltip">
                     <span><i className="loot coin"/>Tokens left<strong>{number.format(account.credits)}</strong></span>
                     <span>{art==='console'?<GameIcon/>:<i className={'loot '+art}/>}Plan<strong>{account.plan}</strong></span>
-                    <span><GameIcon/>Usage<strong>{number.format(runs)} {runs===1?'playtest':'playtests'}</strong></span>
+                    <span><img className="game-icon" src="/usage.svg" width="40" height="40" alt=""/>Usage<strong>{number.format(runs)} {runs===1?'playtest':'playtests'}</strong></span>
                     <small>View plans ↗</small>
                 </span>
             </a>}

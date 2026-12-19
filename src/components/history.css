@@ -14,8 +14,27 @@
 .version-meta { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:12px }
 .version-meta b { padding:3px 8px; background:var(--ink); color:white; border-radius:8px }
 .version-meta > :last-child { margin-left:auto }
-.version-meta button,.version-meta strong { padding:6px 10px; font-weight:850; border-radius:20px }
+.version-meta button,.version-meta strong,.version-actions button { padding:6px 10px; font-weight:850; border-radius:20px }
 .version-meta strong { color:var(--ink); background:#a1efcf }
-.version-meta button { border:1.5px solid; font-size:13px }
-.version-meta button:hover { color:var(--ink); background:var(--purple) }
+.version-meta button,.version-actions button { border:1.5px solid; font-size:13px }
+.version-meta button:hover,.version-actions button:hover { color:var(--ink); background:var(--purple) }
+.version-actions { display:flex; flex-wrap:wrap; gap:7px; margin-top:12px; clear:both }
+.version-actions button:first-child { background:var(--yellow); color:var(--ink) }
+.version-actions button:disabled { opacity:.55; cursor:progress }
+.version-thumbnail { width:min(38%,148px); border-radius:9px; float:right; margin:10px 0 10px 12px }
+.version-changes { font-size:13px; clear:both; padding-top:4px }
+.version-changes small { margin-bottom:2px }
+.version-playtest {
+    background:var(--surface);
+    color:var(--text);
+    border:1px solid var(--line);
+    border-radius:20px;
+    width:min(94vw,1080px);
+    height:min(90dvh,840px);
+    padding:12px;
+}
+.version-playtest[open] { display:flex; flex-direction:column; gap:10px }
+.version-playtest::backdrop { background:#080710d9 }
+.version-playtest > .play-preview { flex:1; min-height:300px }
+.version-playtest > .version-meta span { flex:1; min-width:90px }
 .version-announcement { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }

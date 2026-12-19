@@ -1,11 +1,7 @@
 import type {Page} from 'playwright-core'
 
-// Existing browser history entries can still open the version list.
 export async function openSavedHistory(page:Page) {
-    await page.evaluate(()=>{
-        window.history.pushState({...window.history.state,tab:'History'},'')
-        window.dispatchEvent(new PopStateEvent('popstate'))
-    })
+    await page.getByRole('navigation').getByRole('button',{name:'History',exact:true}).click()
 }
 
 export async function duplicateFromLibrary(page:Page) {

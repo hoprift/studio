@@ -25,6 +25,7 @@
     "generate:card": "node scripts/social-card.ts",
     "preview": "vite preview",
     "test": "node tests/studio.test.ts",
+    "test:workflow": "node tests/workflow.test.ts",
     "dev:island": "node scripts/dev.ts --island",
     "test:island:account": "node tests/island-account.test.ts",
     "test:bend": "node tests/bend.test.ts",

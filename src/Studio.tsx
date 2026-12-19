@@ -1,4 +1,6 @@
-import { Working } from './components/BuildFeed'
+import { BuildActivity } from './components/BuildFeed'
+import {clearProjectData,contextFor,saveContext,type Activity,type Generation} from './lib/studioData'
+import type {Version} from './lib/model'
 import { DashboardHero } from './components/DashboardHero'
 import { GameIcon } from './components/GameIcon'
 import { DeleteDialog } from './components/DeleteDialog'
@@ -34,6 +36,10 @@ export function Studio({user}:{user:Profile}) {
     const [projects,setProjects] = useState<Project[] | null>(null)
     const live=useRef(true)
     const saving=useRef(false)
+    const [job,setJob]=useState<{project?:string,activity:Activity}>()
+    const stop=useRef<AbortController|null>(null)
+    const [canStop,setCanStop]=useState(false)
+    const retryCreate=useRef<()=>void>(undefined)
     const [busy,setBusy]=useState(false)
     const [error,setError] = useState('')
     const [{id,tab,thread},setRoute] = useState(route)
@@ -59,12 +65,13 @@ export function Studio({user}:{user:Profile}) {
         if (!store.remote) window.addEventListener('storage',sync)
         return ()=>{
             live.current=false
+            stop.current?.abort()
             window.removeEventListener('storage',sync)
         }
     },[store])
     useEffect(()=>{window.scrollTo(0,0)},[id,tab,thread])
     if (!projects) return error ? <p role="alert">{error} <button onClick={()=>location.reload()}>Retry</button></p> : <StudioSkeleton/>
-    async function write(task:()=>Promise<void>) {
+    async function write(task:(step:(label:string)=>void,commit:()=>void)=>Promise<void>,generation?:Generation,project?:string) {
         if (saving.current) {
             setError('Still saving. Please repeat your last change.')
             return false
@@ -72,13 +79,43 @@ export function Studio({user}:{user:Profile}) {
         saving.current=true
         setBusy(true)
         setError('')
+        const controller=new AbortController()
+        let activity:Activity={started:Date.now(),steps:[],tokens:0}
+        function report(change:Partial<Activity>,owner=project) {
+            if(!generation || !live.current) return
+            activity={...activity,...change}
+            setJob({project:owner,activity})
+        }
+        function step(label:string) {
+            controller.signal.throwIfAborted()
+            report({steps:[...activity.steps,label]})
+        }
+        function commit(){
+            step(generation?.mode==='ask'?'Save conversation':'Save project')
+            stop.current=null
+            setCanStop(false)
+        }
         try {
-            await task()
+            if(generation){
+                stop.current=controller
+                setCanStop(true)
+                step(generation.mode==='ask'?'Read project details':'Interpret prompt')
+                if(generation.model) throw Error('This model requires a Sandbox connection.')
+                // Allow the browser to paint the pending request before starting work.
+                await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())))
+                controller.signal.throwIfAborted()
+            }
+            await task(step,commit)
+            report({ended:Date.now()},project??route().id)
             return live.current
         } catch(e) {
-            setError(e instanceof Error ? e.message : 'Changes could not be saved.')
+            const message=e instanceof Error ? e.message : 'Changes could not be saved.'
+            if(generation) report({ended:Date.now(),cancelled:controller.signal.aborted,error:controller.signal.aborted?undefined:message})
+            else setError(message)
             return false
         } finally {
+            stop.current=null
+            setCanStop(false)
             saving.current=false
             setBusy(false)
         }
@@ -92,34 +129,45 @@ export function Studio({user}:{user:Profile}) {
     function create(config:GameConfig, chat:Project['chat'] = []) {
         const {title,theme,mode,difficulty,definition} = config
         const project = {title,theme,mode,difficulty,definition,chat,id:crypto.randomUUID(),updated:Date.now(),runs:0,best:0}
-        return write(async()=>{
+        retryCreate.current=()=>create(config,chat)
+        return write(async(step,commit)=>{
             const prompt=chat[0]?.prompt
             const island=(store.remote || (import.meta.env.DEV && user.code==='offline')) && !!prompt && islandPrompt(prompt)
             const world=!island && (store.remote || (import.meta.env.DEV && user.code==='offline')) && !!prompt && worldPrompt(prompt)
             if(world){
                 if(!store.remote){
-                    const def=await makeWorld(project.id,undefined,undefined,prompt)
+                    step('Build Forma world')
+                    const def=await makeWorld(project.id,undefined,undefined,prompt,stop.current?.signal)
                     project.definition=def
                     project.title=def.layout.name
                 }
                 chat[0].reply='Forma built the world. Try a playtest or describe a change.'
             }
             if(island){
-                if(!store.remote) project.definition=await makeIsland(project.id)
+                if(!store.remote) {
+                    step('Build Forma island')
+                    project.definition=await makeIsland(project.id,false,undefined,stop.current?.signal)
+                }
                 project.title='Marea · Lantern Run'
                 project.theme='Ocean'
                 chat[0].reply='Marea · Village, harbour, six lanterns and three gates. Try “Add four lanterns at the pier”.'
             }
+            commit()
             const created=await store.save('create',project,undefined,island?'marea':world?{prompt}:undefined)
             loaded([created,...projects!])
             open(created.id,world||island?'Chat':created.definition?'Play':'Chat')
-        })
+        },{prompt:chat[0].prompt,mode:'build',model:chat[0].model})
     }
-    function duplicate(project:Project) {
+    function duplicate(project:Project,version?:Version) {
         return write(async()=>{
-            let copy=await store.save('duplicate',project)
+            const source=version ? {...project,...version.config,id:project.id} : project
+            const historic=store.remote && version && version.number!==project.version
+            if(historic && (isIsland(source.definition)||isWorld(source.definition))) throw Error('Restore this course before duplicating it.')
+            const {title,theme,mode,difficulty,definition}=source
+            let copy=historic ? await store.save('create',{id:crypto.randomUUID(),title:copyTitle(title,projects!),theme,mode,difficulty,definition,runs:0,best:0,updated:Date.now(),chat:[]})
+                : await store.save('duplicate',source)
             if(store.remote) {
-                const title=copyTitle(project.title,projects!)
+                const title=copyTitle(source.title,projects!)
                 if(copy.title!==title) {
                     // The account bridge duplicates by ID and cannot take a title.
                     loaded([copy,...projects!])
@@ -127,6 +175,7 @@ export function Studio({user}:{user:Profile}) {
                 }
             }
             loaded([copy,...projects!])
+            saveContext(store,copy,contextFor(store,project))
             open(copy.id)
         })
     }
@@ -137,8 +186,9 @@ export function Studio({user}:{user:Profile}) {
         ...(current.threads ?? []).filter(t=>t.turns.length)
     ].sort((a,b)=>Number(!!b.pinned)-Number(!!a.pinned)) : []
     const selected = thread==='new' ? thread : threads.find(t=>t.id===thread)?.id ?? threads[0]?.id ?? 'new'
-    function update(next:Project,restore?:number,lighting?:{extra?:boolean,prompt:string}) {
-        return write(async()=>{
+    function update(next:Project,restore?:number,lighting?:{extra?:boolean,prompt:string},generation?:Generation) {
+        return write(async(step,commit)=>{
+            if(!store.remote && lighting) step('Update Forma scene')
             if(!store.remote&&lighting&&isWorld(next.definition)){
                 const base=Math.max(next.worldHead??0,...versionsOf(next).map(v=>v.config.definition?.pin.world.revision??0))
                 const changed=await makeWorld(next.id,next.definition.layout,{base,revision:next.definition.pin.world.revision},lighting.prompt)
@@ -146,13 +196,21 @@ export function Studio({user}:{user:Profile}) {
                 next.worldHead=changed.pin.world.revision
             }
             if(!store.remote && lighting && isIsland(next.definition)){
-                const base=Math.max(...versionsOf(next).map(v=>v.config.definition?.pin.world.revision??0))
+                const base=Math.max(next.worldHead??0,...versionsOf(next).map(v=>v.config.definition?.pin.world.revision??0))
                 const changed=await makeIsland(next.id,lighting.extra,{base,revision:next.definition.pin.world.revision})
                 next=revise(next,{...next,definition:{...changed,seconds:next.definition.seconds}},lighting.prompt)
+                next.worldHead=changed.pin.world.revision
             }
+            // Forma may already have written a revision. Keep its head for the next edit,
+            // while the visible game and chat stay on the last accepted checkpoint.
+            if(!store.remote && lighting && current && stop.current?.signal.aborted) {
+                const retained=await store.save('update',{...current,worldHead:next.worldHead})
+                loaded([retained,...projects!.filter(p=>p.id!==retained.id)])
+            }
+            commit()
             const saved=await store.save(restore && store.remote?'restore':'update',next,restore,lighting&&isWorld(next.definition)?{prompt:lighting.prompt}:lighting?.extra)
             loaded([saved,...projects!.filter(p=>p.id!==saved.id)])
-        })
+        },generation,next.id)
     }
     function newChat() {
         open(id,'Chat','new')
@@ -161,6 +219,7 @@ export function Studio({user}:{user:Profile}) {
     function deleteProject(project:Project) {
         setDeletion({kind:'project',name:project.title,run:()=>write(async()=>{
             await store.save('delete',project)
+            void clearProjectData(store,project)
             loaded(projects!.filter(p=>p.id!==project.id))
             if (id===project.id) open()
         })})
@@ -245,6 +304,14 @@ export function Studio({user}:{user:Profile}) {
                         </button>)}
                     </>}
                 </div>
+                {current && (['Assets','Context','History'] as const).map(name=>
+                    <button key={name} aria-label={name} title={name} aria-current={tab===name} onClick={()=>open(id,name,selected)}>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            {name==='History'?<path d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v5l3 2"/>:
+                            name==='Assets'?<path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10"/>:
+                            <path d="M5 3h14v18H5zM9 8h6m-6 4h6m-6 4h3"/>}
+                        </svg><span>{name}</span>
+                    </button>)}
                 <button aria-label="Settings" aria-current={tab==='Settings'} onClick={()=>open(current?.id,'Settings',selected)}>
                     <GearIcon/><span>Settings</span>
                 </button>
@@ -252,6 +319,10 @@ export function Studio({user}:{user:Profile}) {
             <main>
             {error && <p role="alert">{error}</p>}
             {current ? <Workspace store={store} key={current.id} project={current} tab={tab} thread={selected}
+                onDuplicate={version=>duplicate(current,version)}
+                activity={job?.project===current.id?job.activity:undefined}
+                generating={busy && job?.project===current.id && !job.activity.ended}
+                onStop={canStop?()=>stop.current?.abort():undefined}
                 onChange={update} onChat={()=>open(id,'Chat',selected)}
                 onCreated={created=>{
                     if(route().id!==id || route().thread!==thread || route().tab!=='Chat') return
@@ -270,10 +341,10 @@ export function Studio({user}:{user:Profile}) {
                 </> : <>
                 <div className="intro">
                     <DashboardHero/>
-                    {busy && <Working text="Saving project…"/>}
-                    <Composer onSend={(prompt,images,theme) => {
+                    {job && !job.project && <BuildActivity activity={job.activity} onRetry={retryCreate.current}/>}
+                    <Composer generating={busy && !job?.project} onStop={canStop?()=>stop.current?.abort():undefined} onSend={(prompt,images,theme,options) => {
                         const {config,turn} = applyPrompt(prompt,undefined,theme)
-                        return create(config,[{...turn,images}])
+                        return create(config,[{...turn,images,...options,theme,tokens:0}])
                     }}/>
                 </div>
                 <h2 className="projects-heading">Projects ({projects.length})</h2>

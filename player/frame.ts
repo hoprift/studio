@@ -11,15 +11,23 @@ function fail() {
     send('player.error')
 }
 let started=false
+let capture:(()=>string)|undefined
 window.addEventListener('message',async event=>{
-    if (parent===window || event.source!==parent || event.origin!==studio || started) return
+    if (parent===window || event.source!==parent || event.origin!==studio || controller.signal.aborted) return
     const data=event.data
+    if (started) {
+        if (capture && data?.type==='player.capture' && Object.keys(data).length===1) {
+            try { parent.postMessage({type:'player.screenshot',url:capture()},studio) }
+            catch { send('player.captureFailed') }
+        }
+        return
+    }
     if (data?.type!=='player.open' || Object.keys(data).length!==(packaged(data.definition)?4:3) ||
         typeof data.projectId!=='string' || !data.projectId.trim() || !validDefinition(data.definition)) return
     started=true
     try {
         const {mount}=await import('./game')
-        await mount(data.projectId,data.definition,controller.signal,send,fail,data.files,url=>{
+        capture=await mount(data.projectId,data.definition,controller.signal,send,fail,data.files,url=>{
             parent.postMessage({type:'player.render',url},studio)
         })
         if (!controller.signal.aborted) send('player.ready')

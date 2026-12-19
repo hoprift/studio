@@ -30,7 +30,15 @@ Open [local Studio](http://127.0.0.1:5194/?local). The development server also s
 3. Try **Switch to the ocean and make it harder** or **Dodge spikes**. Compare desktop and phone layouts in the preview.
 4. Open **History** to restore an earlier configuration. Restoring adds a version and keeps the chat and scores. **Duplicate** starts a separate project with a fresh history.
 
-The local editor recognizes English and German keywords for the title, theme, mode and difficulty. Attach up to three images per message as color references. An explicit theme takes precedence. All chats in a project edit the same configuration. You can also edit it in **Settings**.
+The local editor recognizes English and German keywords for the title, theme, mode and difficulty. All chats in a project edit the same configuration. Use **Settings** to rename or delete a game.
+
+## Project workflow
+
+- **Build** applies local rules. **Ask** answers basic questions about the project without editing gameplay. Local requests cost zero tokens. Set `VITE_STUDIO_MODELS` to a comma-separated list of model IDs to display future options. They stay disabled until a Sandbox connection is available. Keep service tokens out of Vite variables.
+- **Context** stores instructions in this browser for each project and account. Local 2D builds use recognized theme, difficulty and game mode preferences. Explicit requests override those defaults.
+- Attach up to three images by dropping, pasting or selecting files. Images suggest colors. The camera button attaches a screenshot to the chat draft for review. The local editor cannot analyze screenshots or fix arbitrary errors. **Fix with AI** prepares an editable prompt.
+- **Assets** collects artwork, renders, chat attachments and available Forma packages. **History** shows changes between saved versions. Play a version before restoring it or duplicating it. For older account Forma worlds, restore first. Preview images are cached in IndexedDB on this browser.
+- Stop is available before a save is committed. A local Forma edit already in progress may write a revision. Studio keeps the previous game selected and uses the new revision number for subsequent writes. Account writes cannot be cancelled after submission. Regenerate runs the prompt against the current game. Local builds that leave the game unchanged keep the current checkpoint.
 
 ## Driving courses
 
@@ -70,6 +78,7 @@ npm test
 ```
 
 - `npm run typecheck` checks the apps, SDK, scripts and tests in strict mode. The build runs this check first.
+- `npm run test:workflow` exercises the editor in Edge, including screenshot attachments, project context, recovery from failed writes, version actions and stopping a delayed request.
 - `npm test` exercises the account bridge fixture, local storage, version conflicts, account changes, navigation and gameplay. Set `$env:TEST_BUILD='1'` in PowerShell to test the built files offline with intercepted production URLs.
 - In checkouts with the Marea preview, `npm run test:island` creates a temporary island, restarts the server, edits the lighting, plays both revisions and restores the original.
 - For the Windows integration test, set `$env:STUDIO_INTEGRATION='1'` in a fresh PowerShell session and run `npm test`. It needs the platform bridge in `../hoprift`, the debug API in `../gameengine/platform/api/target/debug` and `pg` plus embedded PostgreSQL in `../gameengine/platform/node_modules`. Alternatively, point `PG_BIN` at the PostgreSQL binaries. The test creates a temporary database and two test accounts.

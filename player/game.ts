@@ -133,4 +133,23 @@ export async function mount(id:string,def:Definition,signal:AbortSignal,
         previous=performance.now()
         frame=requestAnimationFrame(step)
     },{signal,once:true})
+    // Redraw without advancing the simulation. WebGL can discard the buffer
+    // between frames, including while waiting for Play or after the race.
+    return () => {
+        signal.throwIfAborted()
+        draw()
+        const shot=document.createElement('canvas')
+        shot.width=canvas.width
+        shot.height=canvas.height
+        const ctx=shot.getContext('2d')!
+        ctx.drawImage(canvas,0,0)
+        ctx.font='bold '+Math.round(shot.width*.04)+'px system-ui'
+        ctx.textAlign='center'
+        ctx.textBaseline='top'
+        ctx.fillStyle='#fff'
+        ctx.shadowBlur=6
+        ctx.shadowColor='#161519'
+        ctx.fillText(hud.textContent ?? '',shot.width/2,shot.height*.1)
+        return shot.toDataURL('image/jpeg',.9)
+    }
 }

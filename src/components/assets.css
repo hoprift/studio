@@ -1,0 +1,30 @@
+.project-assets { min-height:0; overflow:auto; overflow-wrap:anywhere; padding:0 6px 12px 0; scrollbar-width:thin; font-size:14px }
+.project-assets h3 { margin:20px 0 10px; font-size:16px }
+.project-assets h3 span { color:var(--muted); font:700 13px 'DM Sans Variable',sans-serif; padding-left:4px }
+.asset-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(126px,100%),1fr)); gap:10px }
+.asset-grid button,.project-assets details { border:1px solid var(--line); background:var(--field); border-radius:14px; text-align:left }
+.asset-grid button { overflow:hidden }
+.asset-grid button:hover,.project-assets details:hover { border-color:var(--purple) }
+.asset-grid button:focus-visible { outline-offset:-3px }
+.asset-grid img { display:block; width:100%; aspect-ratio:16/10; object-fit:cover }
+.asset-grid span { display:block; font-size:12px; padding:9px; white-space:nowrap; text-overflow:ellipsis; overflow:hidden }
+.project-assets p,.asset-lightbox p { color:var(--muted); font-size:13px }
+.project-assets details { margin-bottom:8px; padding:10px 12px }
+.project-assets summary { cursor:pointer; font-weight:800 }
+.asset-prompts input { width:100%; margin-top:12px; border:1px solid var(--line); background:var(--surface); color:inherit; border-radius:8px; padding:8px }
+.asset-prompts button { width:100%; text-align:left }
+.asset-prompts button span { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden }
+.asset-prompts button b { color:var(--purple) }
+.asset-row { display:flex; align-items:center; justify-content:space-between; gap:8px }
+.project-assets .asset-row { margin-top:8px; font-size:13px; color:var(--muted) }
+.project-assets .asset-row b { flex:none }
+.project-assets a.asset-row,.project-assets button:not(.asset-grid button) { color:var(--purple) }
+.project-assets a.asset-row:hover,.project-assets summary:hover { color:var(--yellow) }
+.asset-lightbox { padding:0; width:min(92vw,780px); border:1px solid var(--line); background:var(--surface); color:var(--text); border-radius:18px }
+.asset-lightbox::backdrop { background:#080710cf }
+.asset-lightbox > div { padding:16px }
+.asset-lightbox img { width:100%; height:auto; max-height:58dvh; object-fit:contain; display:block; margin-top:12px; background:var(--field); border-radius:12px }
+.asset-lightbox p { max-height:12dvh; overflow:auto; overflow-wrap:anywhere }
+.asset-lightbox button,.asset-lightbox a { font-size:14px; font-weight:800; border-radius:24px; padding:7px 12px; background:var(--field) }
+.asset-lightbox button:not([aria-label]) { background:var(--yellow); color:var(--ink) }
+.asset-lightbox button:hover,.asset-lightbox a:hover { background:var(--purple); color:var(--ink) }

@@ -21,6 +21,8 @@
 .preview-toolbar h2 { font-size:21px }
 .preview-controls button { display:grid; place-items:center; width:36px; height:36px; border-radius:10px }
 .preview-controls button:hover { background:var(--selected) }
+.capture-error { padding:0 12px 12px; font-size:14px }
+.preview-fix { margin-top:12px; padding:8px 14px; border-radius:20px; background:var(--yellow); font-weight:750 }
 .preview-viewport {
     flex:1;
     display:grid;
@@ -46,7 +48,11 @@
 .play-preview:is(:fullscreen,[data-expanded=true]) .preview-viewport {
     container-type:size;
     min-height:215px;
+    background:var(--surface);
+    padding:4px;
+    border:0;
 }
+.play-preview:is(:fullscreen,[data-expanded=true]) .preview-toolbar { padding:4px 12px }
 @media(min-width:901px) {
     .preview-viewport { container-type:size; min-height:0 }
 }

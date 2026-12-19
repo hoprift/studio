@@ -7,7 +7,7 @@ export type GameConfig = {
     theme: 'Sunset' | 'Ocean' | 'Forest'
 }
 export type Version = { number:number, saved:number, label:string, config:GameConfig }
-type Turn = { prompt:string, reply:string, images?:string[] }
+export type Turn = { prompt:string, reply:string, images?:string[], mode?:'ask'|'build', model?:string, theme?:GameConfig['theme'], tokens?:number }
 export type ChatOptions = {name?:string, pinned?:boolean, icon?:string, color?:string}
 export type Thread = ChatOptions & { id:string, turns:Turn[] }
 export type Project = GameConfig & {

@@ -3,7 +3,15 @@
 .build-bar { min-height:44px; font-size:14px; justify-content:space-between }
 .build-bar button,.build-bar a,.build-latest { background:var(--surface); padding:6px 9px; font-size:12px; font-weight:800; border-radius:20px; color:var(--muted); flex:none }
 .build-bar button:hover,.build-bar a:hover,.build-bar [aria-pressed=true],.build-latest { background:var(--purple); color:var(--ink) }
-.build-tick { display:inline-grid; place-items:center; border-radius:50%; width:22px; height:22px; background:#62e5bb; color:var(--ink); margin-right:4px }
+.build-activity { border-bottom:1px solid var(--line); padding-bottom:10px }
+.build-activity .build-bar { flex-wrap:wrap }
+.build-stats { color:var(--muted); font-size:12px; font-variant-numeric:tabular-nums }
+.build-activity ol { padding:0; margin:0; list-style:none }
+.build-activity li { display:flex; align-items:baseline; gap:8px; padding:3px 0; font-size:13px }
+.build-activity li span { flex:none; width:17px; line-height:17px; text-align:center; font-weight:850; border-radius:50%; background:#62e5bb; color:var(--ink) }
+.build-activity li[data-mark="!"] span { background:#ff978d }
+.build-activity li[data-mark="–"] span { background:var(--muted) }
+.build-activity li[data-mark="…"] span { background:var(--purple) }
 .build-assets { margin-top:6px; align-items:stretch }
 .build-assets>* { flex:1; min-width:0; border-radius:12px; overflow:hidden; background:var(--surface); border:1px solid var(--line) }
 .build-assets button:hover { border-color:var(--purple) }

@@ -19,7 +19,7 @@ function splitTitle(text:string) {
     return {instructions, title}
 }
 
-export function applyPrompt(prompt:string, previous?:GameConfig, reference?:GameConfig["theme"]) {
+function preferences(prompt:string, reference?:GameConfig["theme"]):Partial<GameConfig> {
     const {instructions,title} = splitTitle(prompt.trim().replace(/\s+/g,' '))
     const text = instructions.toLowerCase()
     const theme = /\b(?:ocean|sea|ozean|meer|wasser|water|underwater|unterwasser|beach|strand|insel|island)\w*/.test(text) ? 'Ocean'
@@ -30,6 +30,16 @@ export function applyPrompt(prompt:string, previous?:GameConfig, reference?:Game
     const difficulty = /\b(?:hard(?:er|est)?|difficult|challenging|schwer\w*|schwierig(?!keit)\w*|schnell\w*|fast(?:er|est)?)\b/.test(text) ? 'Hard'
         : /\b(?:easy|easier|simple|leicht|einfach|slow|langsam)\w*/.test(text) ? 'Easy'
         : /\b(?:normal|mittel|medium|standard)\w*/.test(text) ? 'Normal' : undefined
+    return {theme,mode,difficulty,title}
+}
+
+export function applyPrompt(prompt:string, previous?:GameConfig, reference?:GameConfig["theme"], context='') {
+    const requested=preferences(prompt,reference)
+    const defaults=preferences(context)
+    const theme=requested.theme ?? defaults.theme
+    const difficulty=requested.difficulty ?? defaults.difficulty
+    const mode=requested.mode ?? defaults.mode
+    const title=requested.title
     const config:GameConfig = {
         theme:theme ?? previous?.theme ?? 'Sunset',
         mode:mode ?? previous?.mode ?? 'collect',

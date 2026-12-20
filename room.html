@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Studio · Two-player preview</title>
+<style>
+body{background:#171529;color:#fffbf3;max-width:760px;margin:6vh auto;padding:0 20px;font:17px/1.5 system-ui}
+h1{font-size:clamp(24px,5vw,36px);margin:8px 0}
+canvas{display:block;width:100%;border-radius:18px}
+section,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:15px 0}
+footer{justify-content:center}
+output{flex:1;min-width:200px;font-weight:bold}
+button,a{background:#8ff0dc;color:#181725;border:0;border-radius:20px;padding:8px 16px;font:bold 16px system-ui;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+footer button{font-size:25px;min-width:28%}
+</style></head>
+<body><small>HOPRIFT STUDIO · LOCAL MULTIPLAYER</small>
+<h1>Opening room…</h1>
+<p id="info"></p><div id="panel"></div>
+<p id="invite" hidden><a target="_blank" rel="noopener noreferrer">Open seat two</a> Copy this link for another local browser.</p>
+<canvas width="640" height="340" aria-label="Two-player arena"></canvas>
+<footer></footer>
+<script type="module" src="/src/local-room.ts"></script>
+</body></html>

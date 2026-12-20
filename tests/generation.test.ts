@@ -5,7 +5,7 @@ import * as Kern from '@kern/runtime'
 // Sandbox bundles this exact entry point and WASM, independent of marker round pins.
 const bytes=await readFile(new URL(import.meta.resolve('@kern/runtime/wasm')))
 const kern=await Kern.init(bytes)
-assert.equal(kern.version,'0.41.0')
+assert.equal(kern.version,'0.42.0')
 for (const api of [Kern.createComponents,Kern.createNavigation,Kern.planNpc,Kern.createReplicaHost,Kern.createReplicaClient]) {
     assert.equal(typeof api,'function')
 }
@@ -20,3 +20,6 @@ assert.equal(report.bot?.replay,true)
 assert.equal(kern.playtest(definition).hash,report.bot?.hash)
 const impossible=Kern.generateGame(Kern.planGame('Autorennen mit fünf Checkpoints in 3 Sekunden'))
 assert.equal(Kern.checkPlayability(kern,impossible).issue?.code,'timeout')
+const balance=Kern.evaluateBalance(kern,definition,{seeds:[1,17,29],strategies:['rush','careful','collector']})
+assert.equal(balance.runs.length,9)
+assert.ok(balance.winRate>=0&&balance.winRate<=1)

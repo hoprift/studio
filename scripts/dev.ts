@@ -1,10 +1,11 @@
+import {localRooms} from './local-rooms.ts'
 import {islandPlugin} from './island-plugin.ts'
 import {createServer} from 'vite'
 
 export async function serve(studioPort=5194,playerPort=5195) {
     const player=await createServer({configFile:'player.config.ts',server:{port:playerPort},
         define:{'import.meta.env.LOCAL_STUDIO':JSON.stringify('http://127.0.0.1:'+studioPort)}})
-    const studio=await createServer({plugins:[islandPlugin(studioPort)],server:{port:studioPort},
+    const studio=await createServer({plugins:[islandPlugin(studioPort),localRooms(studioPort)],server:{port:studioPort},
         define:{'import.meta.env.LOCAL_PLAYER':JSON.stringify('http://localhost:'+playerPort)}})
     await player.listen()
     await studio.listen()

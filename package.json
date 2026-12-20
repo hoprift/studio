@@ -5,7 +5,7 @@
     "@hoprift/components": "file:vendor/hoprift-components-0.1.0.tgz",
     "@kern/legacy-marker": "file:vendor/kern-runtime-0.21.0.tgz",
     "@kern/marker": "file:vendor/kern-runtime-0.39.1.tgz",
-    "@kern/runtime": "file:vendor/kern-runtime-0.41.0.tgz",
+    "@kern/runtime": "file:vendor/kern-runtime-0.42.0.tgz",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "three": "^0.187.0"
@@ -15,9 +15,11 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.187.0",
+    "@types/ws": "^8.18.2",
     "playwright-core": "^1.66.1",
     "typescript": "^7.1.2",
-    "vite": "^8.4.4"
+    "vite": "^8.4.4",
+    "ws": "^8.23.4"
   },
   "private": true,
   "scripts": {
@@ -28,6 +30,8 @@
     "generate:card": "node scripts/social-card.ts",
     "preview": "vite preview",
     "test": "node tests/studio.test.ts",
+    "test:rooms": "node tests/rooms.test.ts",
+    "balance": "node scripts/balance.ts",
     "test:workflow": "node tests/workflow.test.ts",
     "dev:island": "node scripts/dev.ts --island",
     "test:island:account": "node tests/island-account.test.ts",

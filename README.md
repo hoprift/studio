@@ -58,9 +58,11 @@ Run `npm run test:gallery` for local copies and shared links. Set `STUDIO_INTEGR
 
 [The player definition](player/definition.ts) pins new Switchback rounds to Kern 0.39.1 (`@kern/marker`). Archived 0.21.0 rounds use `@kern/legacy-marker`. Kern validates the package and runs `markerRound` at 60 Hz. The preview uses the in-memory Game SDK store.
 
-The player and 2D preview share the Game SDK 1.8 direction controls. The player also uses its HUD bindings. Run `node ../hoprift-sdk/export.mjs . studio-controls` from Studio to refresh these controls independently of the Creator SDK 1.6.0 required by the worker.
+The player and 2D preview share the Game SDK 1.9 direction controls. The player also uses its HUD bindings. Run `node ../hoprift-sdk/export.mjs . studio-controls` from Studio to refresh these controls independently of the Creator SDK 1.6.0 required by the worker.
 
-The Sandbox worker and its preview bundle `@kern/runtime` 0.41.0 from this checkout. After installing dependencies, run `node tests/generation.test.ts` to check the packaged WASM, generated arena, movement, restart, save and restore, bot win and replay. Rebuild the Sandbox worker and restart its preview after upgrading the package. This runtime pin is independent of the account API's marker rounds.
+For a two-player round on the same development machine, see [local rooms](docs/player-mode.md). Run `npm run test:rooms` to exercise the room in two isolated browser contexts. Run `npm run balance -- arena.json` to compare nine seeded runs of a Kern arena definition across three strategies. Omit the file to check the example. This command reads JSON only and prints the playability report, scores and win rate.
+
+The Sandbox worker and its preview bundle `@kern/runtime` 0.42.0 from this checkout. After installing dependencies, run `node tests/generation.test.ts` to check the packaged WASM, generated arena, movement, restart, save and restore, bot win and replay. Rebuild the Sandbox worker and restart its preview after upgrading the package. This runtime pin is independent of the account API's marker rounds.
 
 ## Create and change worlds by prompt
 

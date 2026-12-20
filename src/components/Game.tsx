@@ -2,14 +2,9 @@ import { directionInput } from '../../vendor/hoprift-controls/controls.js'
 import { useEffect, useRef, useState } from 'react'
 import type { GameConfig } from '../lib/model'
 
-const palettes = {
-    Sunset: ['#ff9bb5', '#ffe184', '#fa8070', '#994c86'],
-    Ocean: ['#689aff', '#83f8ef', '#368fce', '#1d538d'],
-    Forest: ['#7addbd', '#f4ffa2', '#4ab883', '#22685d'],
-}
+import {palettes, speeds, floor} from '../drops'
 const ink = '#161519'
 const duration = 30
-const floor = 276
 
 export function Game({game, onStart, onFinish, onRender}: {onRender:(url:string)=>void, game: GameConfig, onStart: () => void, onFinish: (score: number) => void}) {
     return <Round key={JSON.stringify([game.mode, game.theme, game.difficulty, game.title])}
@@ -35,7 +30,7 @@ function Round({game, onStart, onFinish, onRender}: {onRender:(url:string)=>void
         const gradient = ctx.createLinearGradient(0, 0, 0, 310)
         gradient.addColorStop(0, sky)
         gradient.addColorStop(1, light)
-        const speed = { Easy: 148, Normal: 202, Hard: 264 }[game.difficulty]
+        const speed = speeds[game.difficulty]
         let elapsed = 0, previous = 0, frame = 0, next = 0, score = 0
         let x = 320, target = x
         let input: ReturnType<typeof directionInput> | undefined
@@ -201,6 +196,8 @@ function Round({game, onStart, onFinish, onRender}: {onRender:(url:string)=>void
                 </button>
             </div>}
         </div>
+        {import.meta.env.DEV && game.playerMode==='multiplayer' &&
+            <a target="_blank" rel="noopener noreferrer" href={'/room.html?'+new URLSearchParams({mode:game.mode,difficulty:game.difficulty,theme:game.theme})}>Open local two-player room</a>}
         <p style={{fontSize:14, textAlign:'center', margin:'10px 0'}}>{goal} · {collect ? '+1 per catch' : '+1 per dodge, −2 per hit'} · Drag or use ← →</p>
     </div>
 }

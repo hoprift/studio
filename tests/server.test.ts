@@ -28,7 +28,7 @@ const path='/api/studio/projects'
 async function landing() {
     const bundle=await build({configFile:false,root:'../hoprift',logLevel:'error',
         define:{'import.meta.env.DEV':'true'},
-        build:{write:false,lib:{entry:'account-bridge.ts',name:'Bridge',formats:['iife']}}})
+        build:{write:false,lib:{entry:'src/entries/account-bridge.ts',name:'Bridge',formats:['iife']}}})
     const result = Array.isArray(bundle) ? bundle[0] : bundle
     assert('output' in result)
     const chunk = result.output[0]
@@ -168,6 +168,24 @@ async function exercise(browser:Browser,api?:TestApi) {
     await a.frame({url:platform+'/account-bridge.html'})!.evaluate(()=>new BroadcastChannel('hoprift.account').postMessage('sync'))
     await a.getByText('Projects (0)').waitFor()
     assert.equal(await a.locator('iframe[title="Kern preview"]').count(),0)
+    if (api) {
+        await click(b,'All games')
+        const source=b.locator('article').filter({hasText:'Switchback'}).filter({hasText:'Duplicate'})
+        await source.getByText('Publish v3').click()
+        await source.getByText('Published v3').waitFor()
+        await click(a,'All games')
+        const community=a.locator('article').filter({hasText:'Switchback · 60s'})
+        await community.getByText('Copy to my projects').click()
+        await a.locator('.session[data-version="1"]').waitFor()
+        await source.getByText('Unpublish').click()
+        await source.getByText('Publish v3').waitFor()
+        await a.reload()
+        await a.locator('.play-preview[data-seconds="60"]').waitFor()
+        const copies=await (await fetch(api.base+path,{headers:headers('b')})).json()
+        assert.equal(copies.projects.length,1)
+        assert.deepEqual(copies.projects[0].chat,[])
+        assert.notEqual(copies.projects[0].id,switchback.id)
+    }
     assert.deepEqual(errors,[])
     console.log(api?'Landing + Rust API + PostgreSQL passed':'Account adapter fixture passed')
 }

@@ -1,3 +1,4 @@
+import { AllGames, type Starter } from './components/AllGames'
 import { BuildActivity } from './components/BuildFeed'
 import {clearProjectData,contextFor,saveContext,type Activity,type Generation} from './lib/studioData'
 import type {Version} from './lib/model'
@@ -26,7 +27,7 @@ function route() {
     const value=location.pathname.match(/^\/project\/([^/]+)\/?$/)?.[1]
     let id=value
     try {if(value) id=decodeURIComponent(value)} catch { /* malformed link stays unavailable */ }
-    return {id,
+    return {id,gallery:location.pathname==='/games',hash:location.hash,
         tab:(history.state?.tab ?? 'Chat') as Tab, thread:String(history.state?.thread ?? '')}
 }
 
@@ -42,7 +43,7 @@ export function Studio({user}:{user:Profile}) {
     const retryCreate=useRef<()=>void>(undefined)
     const [busy,setBusy]=useState(false)
     const [error,setError] = useState('')
-    const [{id,tab,thread},setRoute] = useState(route)
+    const [{id,tab,thread,gallery,hash},setRoute] = useState(route)
     const [expanded,setExpanded] = useState(false)
     const [popup,setPopup]=useState<Popup>()
     const [deletion,setDeletion]=useState<{kind:'project'|'chat',name:string,run:()=>void}>()
@@ -69,7 +70,7 @@ export function Studio({user}:{user:Profile}) {
             window.removeEventListener('storage',sync)
         }
     },[store])
-    useEffect(()=>{window.scrollTo(0,0)},[id,tab,thread])
+    useEffect(()=>{window.scrollTo(0,0)},[id,tab,thread,gallery,hash])
     if (!projects) return error ? <p role="alert">{error} <button onClick={()=>location.reload()}>Retry</button></p> : <StudioSkeleton/>
     async function write(task:(step:(label:string)=>void,commit:()=>void)=>Promise<void>,generation?:Generation,project?:string) {
         if (saving.current) {
@@ -158,6 +159,22 @@ export function Studio({user}:{user:Profile}) {
             loaded([created,...projects!])
             open(created.id,world||island?'Chat':created.definition?'Play':'Chat')
         },{prompt:chat[0].prompt,mode:'build',model:chat[0].model})
+    }
+    function browse() {
+        history.pushState(null,'',user.code==='offline' && import.meta.env.DEV ? '/games?local' : '/games')
+        setRoute(route())
+        setExpanded(false)
+    }
+    function copyGame(game:Starter) {
+        return write(async()=>{
+            const {title,playerMode='singleplayer',mode,theme,difficulty,definition}=game
+            const project:Project={id:crypto.randomUUID(),title:copyTitle(title,projects!),playerMode,mode,theme,difficulty,
+                definition,runs:0,best:0,updated:Date.now(),chat:[]}
+            if(game.island && !store.remote) project.definition=await makeIsland(project.id)
+            const saved=await store.save('create',project,undefined,game.island?'marea':undefined)
+            loaded([saved,...projects!])
+            open(saved.id)
+        })
     }
     function duplicate(project:Project,version?:Version) {
         return write(async()=>{
@@ -281,6 +298,12 @@ export function Studio({user}:{user:Profile}) {
                     <span>Back to projects</span>
                 </button> :
                     <button className="new" aria-label="Build a new game" onClick={()=>{open(); requestAnimationFrame(()=>document.querySelector<HTMLButtonElement>('.player-mode button')?.focus())}}>＋ <span>New game</span></button>}
+                <button aria-label="All games" title="All games" aria-current={gallery} onClick={browse}>
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                        {[1,11].flatMap(x=>[1,11].map(y=><rect key={x+'-'+y} x={x} y={y} width="7" height="7" rx="2"/>))}
+                    </svg>
+                    <span>All games</span>
+                </button>
                 <div className="lists">
                     {current ? <>
                         <h3>Chats</h3>
@@ -318,7 +341,8 @@ export function Studio({user}:{user:Profile}) {
             </nav>
             <main>
             {error && <p role="alert">{error}</p>}
-            {current ? <Workspace store={store} key={current.id} project={current} tab={tab} thread={selected}
+            {gallery ? <AllGames account={store.remote?user.code:undefined} projects={projects} busy={busy} hash={hash} forma={store.remote || (import.meta.env.DEV && user.code==='offline')}
+                copy={copyGame} duplicate={duplicate} back={()=>open()}/> : current ? <Workspace store={store} key={current.id} project={current} tab={tab} thread={selected}
                 onDuplicate={version=>duplicate(current,version)}
                 activity={job?.project===current.id?job.activity:undefined}
                 generating={busy && job?.project===current.id && !job.activity.ended}
@@ -347,7 +371,10 @@ export function Studio({user}:{user:Profile}) {
                         return create({...config,playerMode},[{...turn,images,...options,theme,tokens:0}])
                     }}/>}
                 </div>
-                <h2 className="projects-heading">Projects ({projects.length})</h2>
+                <div className="row projects-heading">
+                    <h2>Projects ({projects.length})</h2>
+                    <button className="browse-games" onClick={browse}>Browse all games →</button>
+                </div>
                 {!projects.length && <div className="empty"><GameIcon/>Your games will appear here.</div>}
                 <div className="cards">
                     {projects.map(p => <article className="tile" data-theme={p.theme} key={p.id} onContextMenu={e=>projectMenu(e,p)}>

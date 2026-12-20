@@ -31,7 +31,8 @@
     "test:island:account": "node tests/island-account.test.ts",
     "test:bend": "node tests/bend.test.ts",
     "test:world": "node tests/world.test.ts",
-    "test:island": "node tests/island.test.ts"
+    "test:island": "node tests/island.test.ts",
+    "test:gallery": "node tests/gallery.test.ts"
   },
   "type": "module",
   "name": "studio"

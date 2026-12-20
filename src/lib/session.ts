@@ -3,8 +3,8 @@ import { parseProjects } from './model'
 
 export const platform = import.meta.env.DEV ? 'http://127.0.0.1:5189' : 'https://hoprift.ahsmus.com'
 
-type Action='list'|'get'|'create'|'update'|'duplicate'|'delete'|'versions'|'restore'|'island'
-type ResponseData={projects?:unknown,project?:unknown,versions?:unknown,ok?:boolean,files?:Record<string,string>}
+type Action='gallery'|'visibility'|'list'|'get'|'create'|'update'|'duplicate'|'delete'|'versions'|'restore'|'island'
+type ResponseData={games?:unknown,projects?:unknown,project?:unknown,versions?:unknown,ok?:boolean,files?:Record<string,string>}
 type Pending={finish:(status:number,data:ResponseData|null)=>void}
 const pending=new Map<string,Pending>()
 let active:{code:string,frame:HTMLIFrameElement}|undefined

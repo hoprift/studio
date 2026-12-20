@@ -4,6 +4,7 @@ import { BuildFeed } from './BuildFeed'
 import { Assets } from './Assets'
 import { ProjectContext } from './ProjectContext'
 import { saveRender, answer, contextFor, type Activity, type Generation } from '../lib/studioData'
+import { remixLink } from '../lib/remix'
 import { Editor } from './Editor'
 import { Preview } from './Preview'
 import { History } from './History'
@@ -139,7 +140,7 @@ export function Workspace({store,project:p,tab,thread,onChat,onCreated,onChange,
         <div className="workspace" data-view={tab} ref={workspace} style={{'--panel-width':width+'px'} as React.CSSProperties}>
             <div className="panel" hidden={tab==='Play'}>
                 <h2>{tab}</h2>
-                {tab === 'Settings' && <Editor key={p.updated} initial={p.title} onDelete={onDelete}
+                {tab === 'Settings' && <Editor link={remixLink(p)} key={p.updated} initial={p.title} onDelete={onDelete}
                     onSave={async title => {
                         if (await onChange(revise(p,{...p,title},'Renamed project'))) onChat()
                     }}/>}

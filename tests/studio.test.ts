@@ -207,7 +207,7 @@ try {
     await click('Settings')
     await page.getByLabel('Project name').fill('Orbit')
     const settings=page.locator('.game-editor')
-    assert.deepEqual(await settings.locator('button').allTextContents(),['Delete project','Save changes'])
+    assert.deepEqual(await settings.locator('button').allTextContents(),['Copy game link','Delete project','Save changes'])
     assert.equal(await settings.locator('input').count(),1)
     await settings.getByRole('heading',{name:'Danger zone'}).waitFor()
     await fit()

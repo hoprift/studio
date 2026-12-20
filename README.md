@@ -32,6 +32,16 @@ Open [local Studio](http://127.0.0.1:5194/?local). The development server also s
 
 The local editor recognizes English and German keywords for the title, theme, mode and difficulty. All chats in a project edit the same configuration. Use **Settings** to rename or delete a game.
 
+## All games
+
+Open **All games** in the sidebar or choose **Browse all games** on the dashboard. Search for a starter or a community game and choose **Copy to my projects**. Studio opens a new project with fresh history and scores. The three Hoprift originals have smaller Studio starters. Their standalone clients and multiplayer servers are outside the Studio project format.
+
+- In **All games → My projects**, choose **Publish** to let signed-in users copy that saved version. New edits stay private until you publish again. **Unpublish** removes the listing. Existing copies remain independent.
+- In project **Settings**, choose **Copy game link** to share a snapshot directly. Anyone with the link can copy it even after you remove a listing. Links contain only the title, gameplay settings and optional Switchback time limit.
+- Sharing supports 2D games and Switchback. Project-specific Forma packages can be duplicated within your account. Marea needs the local Forma service or the account API.
+
+Run `npm run test:gallery` for local copies and shared links. Set `STUDIO_INTEGRATION=1` for `npm test` with the built sibling Rust API, the platform bridge and disposable PostgreSQL.
+
 ## Project workflow
 
 - **Build** applies local rules. **Ask** answers basic questions about the project without editing gameplay. Local requests cost zero tokens. Set `VITE_STUDIO_MODELS` to a comma-separated list of model IDs to display future options. They stay disabled until a Sandbox connection is available. Keep service tokens out of Vite variables.

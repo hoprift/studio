@@ -2,7 +2,7 @@ import './dashboard-hero.css'
 
 import {modeLabel,type PlayerMode} from '../lib/model'
 
-type Props={value?:PlayerMode,disabled:boolean,onSelect:(mode:PlayerMode)=>void}
+type Props={value:PlayerMode,disabled:boolean,onSelect:(mode:PlayerMode)=>void}
 
 export function DashboardHero({value,disabled,onSelect}:Props) {
     return <>
@@ -27,6 +27,6 @@ export function DashboardHero({value,disabled,onSelect}:Props) {
     </div>
     <p className="note">{value==='multiplayer'
         ? 'Solo preview only. Online play is unavailable.'
-        : value ? 'One player. This choice is fixed after creation.' : 'Choose a player mode to start. This choice is fixed after creation.'}</p>
+        : 'One player. This choice is fixed after creation.'}</p>
     </>
 }

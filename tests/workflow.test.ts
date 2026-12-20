@@ -22,8 +22,8 @@ try {
     const turns=page.locator('.turn-actions')
     await page.goto('http://127.0.0.1:5694/?local&prompt=Collect%20stars')
     await button('Multiplayer').waitFor()
-    assert.equal(await input.count(),0)
-    await button('Multiplayer').click()
+    assert(await input.isVisible())
+    assert.equal(await button('Multiplayer').getAttribute('aria-pressed'),'true')
     assert.equal(await input.inputValue(),'Collect stars')
     const model=page.getByLabel('Model',{exact:true})
     assert.match(await model.innerText(),/0 tokens/)
@@ -141,7 +141,11 @@ try {
         await route.fulfill({status:400,json:{error:'Late response'}})
     })
     const started=page.waitForRequest('**/__studio/island')
+    assert.equal(await button('Multiplayer').getAttribute('aria-pressed'),'true')
+    await input.fill('My draft')
     await button('Singleplayer').click()
+    assert.equal(await input.inputValue(),'My draft')
+    assert.equal(await button('Singleplayer').getAttribute('aria-pressed'),'true')
     await submit('Build an island with a village and harbor')
     await started
     try { await button('Stop generation').first().click() }

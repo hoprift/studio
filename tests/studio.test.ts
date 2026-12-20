@@ -87,7 +87,8 @@ try {
             input === document.activeElement && getComputedStyle(input).outlineStyle === 'none' &&
             getComputedStyle(input.parentElement!).outlineStyle === 'solid'))
     }
-    assert.equal(await page.locator('#idea').count(),0)
+    assert(await page.locator('#idea').isVisible())
+    assert.equal(await page.locator('.player-mode [aria-pressed=true]').innerText(),'Multiplayer')
     await click('Singleplayer')
     await fit()
     await checkPromptFocus()
@@ -342,7 +343,7 @@ try {
     await click('Back to projects')
     code = 'user2'
     await page.reload()
-    await click('Multiplayer')
+    await page.locator('.player-mode [aria-pressed=true]').filter({hasText:'Multiplayer'}).waitFor()
     await page.locator('#idea').fill('Dodge spikes')
     await click('Create game')
     await click('Back to projects')

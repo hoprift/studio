@@ -21,6 +21,7 @@ import { ContextMenu, ChatIcon, chatName, type Popup } from './components/Contex
 import type { ChatOptions, Thread } from './lib/model'
 
 const home = platform + '/'
+const defaultPlayerMode:PlayerMode = 'multiplayer'
 function route() {
     const legacy = location.hash.match(/^#session\/([\w-]+)$/)?.[1]
     if (legacy) history.replaceState(null,'','/project/'+legacy)
@@ -32,7 +33,7 @@ function route() {
 }
 
 export function Studio({user}:{user:Profile}) {
-    const [playerMode,setPlayerMode]=useState<PlayerMode>()
+    const [playerMode,setPlayerMode]=useState<PlayerMode>(defaultPlayerMode)
     const [store]=useState(()=>new Store(user.code,user.studioApi===1))
     const [projects,setProjects] = useState<Project[] | null>(null)
     const live=useRef(true)
@@ -48,7 +49,7 @@ export function Studio({user}:{user:Profile}) {
     const [popup,setPopup]=useState<Popup>()
     const [deletion,setDeletion]=useState<{kind:'project'|'chat',name:string,run:()=>void}>()
     useEffect(() => {
-        function navigate() { setPlayerMode(undefined); setDeletion(undefined); setPopup(undefined); setRoute(route()); setExpanded(false) }
+        function navigate() { setPlayerMode(defaultPlayerMode); setDeletion(undefined); setPopup(undefined); setRoute(route()); setExpanded(false) }
         window.addEventListener('popstate',navigate)
         return () => window.removeEventListener('popstate',navigate)
     },[])
@@ -123,7 +124,7 @@ export function Studio({user}:{user:Profile}) {
     }
     function open(id?:string,tab:Tab='Chat',thread='') {
         if (!live.current) return
-        setPlayerMode(undefined)
+        setPlayerMode(defaultPlayerMode)
         history.pushState({tab,thread},'',id ? '/project/'+encodeURIComponent(id) : (import.meta.env.DEV && user.code==='offline' ? '/?local' : '/'))
         setRoute(route())
         setExpanded(false)
@@ -297,7 +298,7 @@ export function Studio({user}:{user:Profile}) {
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
                     <span>Back to projects</span>
                 </button> :
-                    <button className="new" aria-label="Build a new game" onClick={()=>{open(); requestAnimationFrame(()=>document.querySelector<HTMLButtonElement>('.player-mode button')?.focus())}}>＋ <span>New game</span></button>}
+                    <button className="new" aria-label="Build a new game" onClick={()=>{open(); requestAnimationFrame(()=>document.getElementById('idea')?.focus())}}>＋ <span>New game</span></button>}
                 <button aria-label="All games" title="All games" aria-current={gallery} onClick={browse}>
                     <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
                         {[1,11].flatMap(x=>[1,11].map(y=><rect key={x+'-'+y} x={x} y={y} width="7" height="7" rx="2"/>))}
@@ -366,10 +367,10 @@ export function Studio({user}:{user:Profile}) {
                 <div className="intro">
                     <DashboardHero value={playerMode} disabled={busy} onSelect={mode=>{setPlayerMode(mode); setJob(undefined); retryCreate.current=undefined}}/>
                     {job && !job.project && <BuildActivity activity={job.activity} onRetry={retryCreate.current}/>}
-                    {playerMode && <Composer initialText={new URLSearchParams(location.search).get('prompt') ?? ''} generating={busy && !job?.project} onStop={canStop?()=>stop.current?.abort():undefined} onSend={(prompt,images,theme,options) => {
+                    <Composer initialText={new URLSearchParams(location.search).get('prompt') ?? ''} generating={busy && !job?.project} onStop={canStop?()=>stop.current?.abort():undefined} onSend={(prompt,images,theme,options) => {
                         const {config,turn} = applyPrompt(prompt,undefined,theme,'',playerMode)
                         return create({...config,playerMode},[{...turn,images,...options,theme,tokens:0}])
-                    }}/>}
+                    }}/>
                 </div>
                 <div className="row projects-heading">
                     <h2>Projects ({projects.length})</h2>

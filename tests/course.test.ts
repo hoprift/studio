@@ -10,6 +10,8 @@ sdk.storage.setItem('test','1')
 assert.equal((await sdk.progress()).state.test,'1')
 sdk.dispose()
 await assert.rejects(sdk.progress())
+assert.equal(validDefinition({...course,kern:'0.21.0'}),true)
+assert.equal(validDefinition({...course,kern:'0.39.0'}),false)
 const original={id:'saved',title:'Test',runs:0,best:0,updated:1,theme:'Ocean',difficulty:'Easy',mode:'collect',definition:course} as const
 const saved=revise(original,{...original,definition:{...course,seconds:90}},'Longer')
 const before=JSON.stringify(saved)

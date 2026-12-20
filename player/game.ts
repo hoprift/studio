@@ -8,13 +8,17 @@ export async function mount(id:string,def:Definition,signal:AbortSignal,
     signal.throwIfAborted()
     // Project intent never grants room access. This runtime simulates one local player.
     const sdk=createCreatorGame({
-        id,version:String(def.pin.world.revision),playerMode:'singleplayer',maxPlayers:1,minSdk:'1.5.0',permissions:['storage']
+        id,version:String(def.pin.world.revision),playerMode:'singleplayer',maxPlayers:1,minSdk:'1.6.0',permissions:['storage']
     })
     signal.addEventListener('abort',()=>sdk.dispose(),{once:true})
     const result=sdk.saveSlot!({key:'score',version:1,defaults:0})
-    const bytes=await fetch(wasm,{signal,credentials:'omit'})
+    // Archived rounds keep their original runtime and replay semantics.
+    const legacy=def.kern==='0.21.0'
+    const binary=legacy?(await import('@kern/legacy-marker/wasm?url')).default:wasm
+    const boot=legacy?(await import('@kern/legacy-marker')).init:init
+    const bytes=await fetch(binary,{signal,credentials:'omit'})
     if (!bytes.ok) throw Error('Kern unavailable')
-    const kern=await init(await bytes.arrayBuffer())
+    const kern=await boot(await bytes.arrayBuffer())
     if (kern.version!==def.kern) throw Error('Wrong Kern version')
     const assets=new Map<string,Uint8Array<ArrayBuffer>>()
     if(files)for(const [name,data] of Object.entries(files))assets.set(name,Uint8Array.from(atob(data),c=>c.charCodeAt(0)))

@@ -1,5 +1,5 @@
-import {init} from '@kern/runtime'
-import wasm from '@kern/runtime/wasm?url'
+import {init} from '@kern/marker'
+import wasm from '@kern/marker/wasm?url'
 import {createCreatorGame} from '../vendor/hoprift-sdk/game.ts'
 import {rules,type Definition} from './definition'
 

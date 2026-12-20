@@ -4,7 +4,8 @@
     "@fontsource/archivo-black": "^5.3.1",
     "@hoprift/components": "file:vendor/hoprift-components-0.1.0.tgz",
     "@kern/legacy-marker": "file:vendor/kern-runtime-0.21.0.tgz",
-    "@kern/runtime": "file:vendor/kern-runtime-0.39.1.tgz",
+    "@kern/marker": "file:vendor/kern-runtime-0.39.1.tgz",
+    "@kern/runtime": "file:vendor/kern-runtime-0.40.0.tgz",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "three": "^0.187.0"

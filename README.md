@@ -56,7 +56,9 @@ Run `npm run test:gallery` for local copies and shared links. Set `STUDIO_INTEGR
 
 **Marea · Lantern Run** is in development. This preview requires a Studio checkout with `scripts/island-plugin.ts` and a neighboring [Forma](https://github.com/hoprift/forma) checkout with `tools/studio-local.ts`. Install Forma's dependencies in `../agent-threejs-os`. In local Studio, enter **Build an island with a village and a harbor**. Try **Add four lanterns at the pier** and use **History** to revisit the original six lights. The local Forma service stores world revisions under `~/.hoprift-studio/forma` by default. Set `STUDIO_FORMA_DATA` before starting Studio to choose another directory.
 
-[The player definition](player/definition.ts) pins Switchback revision 0 to Kern 0.21.0. Kern validates the package and runs `markerRound` at 60 Hz. The preview uses the in-memory Game SDK store.
+[The player definition](player/definition.ts) pins new Switchback rounds to Kern 0.39.1 (`@kern/marker`). Archived 0.21.0 rounds use `@kern/legacy-marker`. Kern validates the package and runs `markerRound` at 60 Hz. The preview uses the in-memory Game SDK store.
+
+The Sandbox worker and its preview bundle `@kern/runtime` 0.40.0 from this checkout. After installing dependencies, run `node tests/generation.test.ts` to check the packaged WASM, generated arena, bot win and replay. Rebuild the Sandbox worker and restart its preview after upgrading the package. This runtime pin is independent of the account API's marker rounds.
 
 ## Create and change worlds by prompt
 

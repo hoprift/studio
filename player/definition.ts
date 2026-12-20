@@ -1,5 +1,5 @@
 import {validLayout,type Layout} from './layout.ts'
-import type { FormaPin, SceneOptions } from '@kern/runtime'
+import type { FormaPin, SceneOptions } from '@kern/marker'
 
 export const course = {
     schema:1, game:'markerRound', kern:'0.39.1' as '0.39.1'|'0.21.0',

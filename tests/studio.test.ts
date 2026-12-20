@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
 import { serve } from '../scripts/dev.ts'
 import './course.test.ts'
+import './generation.test.ts'
 import './player-mode.test.ts'
 import { testServer, localBridge, switchback } from './server.test.ts'
 

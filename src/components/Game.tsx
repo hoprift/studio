@@ -1,3 +1,4 @@
+import { directionInput } from '../../vendor/hoprift-controls/controls.js'
 import { useEffect, useRef, useState } from 'react'
 import type { GameConfig } from '../lib/model'
 
@@ -36,24 +37,17 @@ function Round({game, onStart, onFinish, onRender}: {onRender:(url:string)=>void
         gradient.addColorStop(1, light)
         const speed = { Easy: 148, Normal: 202, Hard: 264 }[game.difficulty]
         let elapsed = 0, previous = 0, frame = 0, next = 0, score = 0
-        let x = 320, target = x, direction = 0
+        let x = 320, target = x
+        let input: ReturnType<typeof directionInput> | undefined
         const items: { x:number, y:number }[] = []
         let layer = 2
         const sparks: { x:number, y:number, dx:number, dy:number, life:number }[] = []
 
         function move(e: PointerEvent) {
             const rect = surface.getBoundingClientRect()
-            direction = 0
+            input?.clear()
             target = (e.clientX - rect.left) / rect.width * 640
         }
-        function steer(e: KeyboardEvent) {
-            if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
-            e.preventDefault()
-            const sign = e.key === 'ArrowLeft' ? -1 : 1
-            if (e.type === 'keydown') direction = sign
-            else if (direction === sign) direction = 0
-        }
-        function stop() { direction = 0 }
         function shape(color: string, width = 0) {
             ctx.fillStyle = color
             ctx.fill()
@@ -72,6 +66,7 @@ function Round({game, onStart, onFinish, onRender}: {onRender:(url:string)=>void
             const dt = previous ? Math.min((time - previous) / 1000, .05) : 0
             previous = time
             elapsed += dt
+            const direction = input?.x ?? 0
             if (direction) target = x + direction * dt * 435
             x = Math.max(26, Math.min(614, x + Math.max(-dt * 750, Math.min(dt * 750, target - x))))
             if (elapsed >= next && phase === 'playing') {
@@ -180,18 +175,14 @@ function Round({game, onStart, onFinish, onRender}: {onRender:(url:string)=>void
         }
         draw(0)
         surface.focus({preventScroll:true})
-        surface.addEventListener('keydown', steer)
-        surface.addEventListener('keyup', steer)
-        surface.addEventListener('blur', stop)
-        surface.addEventListener('pointermove', move)
-        surface.addEventListener('pointerdown', move)
+        const controller = new AbortController()
+        const {signal} = controller
+        input = directionInput(surface, {signal, horizontal:true})
+        surface.addEventListener('pointermove', move, {signal})
+        surface.addEventListener('pointerdown', move, {signal})
         return () => {
             cancelAnimationFrame(frame)
-            surface.removeEventListener('keydown', steer)
-            surface.removeEventListener('keyup', steer)
-            surface.removeEventListener('blur', stop)
-            surface.removeEventListener('pointermove', move)
-            surface.removeEventListener('pointerdown', move)
+            controller.abort()
         }
     }, [phase, collect, game.theme, game.difficulty])
 

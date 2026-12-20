@@ -319,6 +319,8 @@ try {
     await page.getByRole('log').waitFor()
     assert.equal(await page.getByRole('button',{name:/^(60|90) seconds$/}).count(),0)
     await play.click({timeout:15000})
+    for (const name of ['ArrowLeft','ArrowRight','ArrowDown','ArrowUp'])
+        assert.equal(await player.getByRole('button',{name}).count(),1)
     await page.keyboard.down('ArrowUp')
     await player.getByText(/You won!.*3 \/ 3/).waitFor({timeout:12000})
     await page.keyboard.up('ArrowUp')
@@ -335,6 +337,12 @@ try {
     const history=await page.evaluate(()=>JSON.parse(localStorage['hoprift.studio.v1.user1'])[0].versions)
     assert.deepEqual(history.map((v:{config:{definition:{seconds:number}}})=>v.config.definition.seconds),[60,90,60])
     assert.deepEqual(history[0].config.definition.pin,history[2].config.definition.pin)
+    await play.click({timeout:15000})
+    const throttle=player.getByRole('button',{name:'ArrowUp'})
+    await throttle.hover()
+    await page.mouse.down()
+    try { await player.getByText(/You won!.*3 \/ 3/).waitFor({timeout:12000}) }
+    finally { await page.mouse.up() }
     await click('Back to projects')
     assert.equal(page.frames().length,2)
     await page.route('**/*.wasm*',route=>route.abort())

@@ -5,22 +5,18 @@ import * as Kern from '@kern/runtime'
 // Sandbox bundles this exact entry point and WASM, independent of marker round pins.
 const bytes=await readFile(new URL(import.meta.resolve('@kern/runtime/wasm')))
 const kern=await Kern.init(bytes)
-assert.equal(kern.version,'0.40.0')
+assert.equal(kern.version,'0.41.0')
 for (const api of [Kern.createComponents,Kern.createNavigation,Kern.planNpc,Kern.createReplicaHost,Kern.createReplicaClient]) {
     assert.equal(typeof api,'function')
 }
 const definition=Kern.generateGame(Kern.planGame('Sammle drei Kristalle'))
-const report=kern.playtest(definition)
-assert.equal(report.outcome,'won')
-assert.equal(report.replay,true)
-assert.equal(kern.playtest(definition).hash,report.hash)
-
-const game=kern.gameplay(definition)
-try {
-    game.start()
-    const first=game.step()
-    assert.equal(first.state.phase,'running')
-    assert.ok(first.transforms.count>0)
-} finally {
-    game.dispose()
+const report=Kern.checkPlayability(kern,definition)
+assert.ok(report.ok,JSON.stringify(report.issue))
+for(const check of ['motion','restore','restart','determinism','objectives','replay']){
+    assert.ok(report.checks.includes(check),check)
 }
+assert.equal(report.bot?.outcome,'won')
+assert.equal(report.bot?.replay,true)
+assert.equal(kern.playtest(definition).hash,report.bot?.hash)
+const impossible=Kern.generateGame(Kern.planGame('Autorennen mit fünf Checkpoints in 3 Sekunden'))
+assert.equal(Kern.checkPlayability(kern,impossible).issue?.code,'timeout')

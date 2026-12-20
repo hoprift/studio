@@ -1,3 +1,4 @@
+import {directionInput,bindHud} from '../vendor/hoprift-controls/controls.js'
 import {init} from '@kern/marker'
 import wasm from '@kern/marker/wasm?url'
 import {createCreatorGame} from '../vendor/hoprift-sdk/game.ts'
@@ -34,10 +35,10 @@ export async function mount(id:string,def:Definition,signal:AbortSignal,
     const hud=document.querySelector('output')!
     const play=document.querySelector<HTMLButtonElement>('#play')!
     let frame=0, previous=0, angle=0
-    const keys=new Set<string>()
+    const updateHud=bindHud({status:{element:hud}})
+    let input: ReturnType<typeof directionInput>
     signal.addEventListener('abort',()=>{
         cancelAnimationFrame(frame)
-        keys.clear()
         game.dispose()
         canvas.width=canvas.height=0
     },{once:true})
@@ -54,8 +55,8 @@ export async function mount(id:string,def:Definition,signal:AbortSignal,
     }
     function draw() {
         const state=game.round!
-        hud.textContent=(state.phase==='won'?'You won! · ':state.phase==='timeout'?'Time up · ':'')+
-            Math.ceil((markerRound.limitTicks-state.elapsed)/game.tickRate)+'s · '+state.score+' / '+markerRound.targetPoints
+        updateHud({status:(state.phase==='won'?'You won! · ':state.phase==='timeout'?'Time up · ':'')+
+            Math.ceil((markerRound.limitTicks-state.elapsed)/game.tickRate)+'s · '+state.score+' / '+markerRound.targetPoints})
         if(island){island(game.actorPosition(),angle,state.score,state.maskLow);return}
         box(0,0,60,32,'#252141',0)
         for(let x=-28;x<28;x+=2) for(let z=-14;z<14;z+=2) box(x,z,.13,.13,'#635a84')
@@ -85,21 +86,10 @@ export async function mount(id:string,def:Definition,signal:AbortSignal,
         box(1.55,0,.3,1.4,'#fff6b8')
         c.restore()
     }
-    const arrows=['ArrowLeft','ArrowRight','ArrowDown','ArrowUp']
-    function steer(e:KeyboardEvent) {
-        if (!arrows.includes(e.key)) return
-        e.preventDefault()
-        if(e.type==='keydown') keys.add(e.key)
-        else keys.delete(e.key)
-    }
-    window.addEventListener('keydown',steer,{signal})
-    window.addEventListener('keyup',steer,{signal})
-    window.addEventListener('blur',()=>keys.clear(),{signal})
     function step(now:number) {
         try {
-            const axis=(a:string,b:string)=>Number(keys.has(a))-Number(keys.has(b))
             const snap=game.frame(Math.max(0,Math.min(.1,(now-previous)/1000)),
-                {x:axis('ArrowLeft','ArrowRight'),y:axis('ArrowUp','ArrowDown'),actions:0})
+                {x:-input.x,y:input.y,actions:0})
             previous=now
             const offset=snap.ids.indexOf(game.actor)*snap.stride
             if(offset>=0) angle=Math.PI/2-2*Math.atan2(snap.data[offset+4],snap.data[offset+6])
@@ -121,17 +111,7 @@ export async function mount(id:string,def:Definition,signal:AbortSignal,
     play.disabled=false
     play.addEventListener('click',()=>{
         play.remove()
-        arrows.forEach((key,i)=>{
-            const button=document.createElement('button')
-            button.textContent=['←','→','↓','↑'][i]
-            button.ariaLabel=key
-            button.addEventListener('pointerdown',e=>{
-                button.setPointerCapture(e.pointerId)
-                keys.add(key)
-            },{signal})
-            button.addEventListener('lostpointercapture',()=>keys.delete(key),{signal})
-            document.querySelector('footer')!.append(button)
-        })
+        input=directionInput(window,{signal,buttons:document.querySelector('footer')!})
         game.start()
         sdk.lifecycle.report('start')
         send('player.start')

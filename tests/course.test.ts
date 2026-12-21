@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {revise,parseProjects} from '../src/lib/model.ts'
-import {init,RESTART} from '@kern/marker'
+import {init,RESTART} from '@kern/runtime'
 import {readFile} from 'node:fs/promises'
 import {course,rules,validDefinition} from '../player/definition.ts'
 import {createPreviewGame} from '../vendor/hoprift-sdk/game.ts'
@@ -25,7 +25,9 @@ for(const bad of [{spawn:'unknown'},{goals:['gate1','gate1','gate3']},{seconds:0
     assert.throws(()=>parseProjects(JSON.stringify([invalid])))
     assert.equal(JSON.stringify(saved),before)
 }
-const kern=await init(await readFile(new URL(import.meta.resolve('@kern/marker/wasm'))))
+assert.equal(validDefinition({...course,kern:'0.39.1'}),true)
+assert.equal(validDefinition({...course,kern:'0.49.0'}),false)
+const kern=await init(await readFile(new URL(import.meta.resolve('@kern/runtime/wasm'))))
 assert.equal(kern.version,course.kern)
 const root='player/public/course/'
 const options={spawnId:course.spawn,fetch:async (url:RequestInfo|URL)=>new Response(new Uint8Array(await readFile(url instanceof Request?url.url:url)))}

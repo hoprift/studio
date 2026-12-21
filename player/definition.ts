@@ -1,8 +1,8 @@
 import {validLayout,type Layout} from './layout.ts'
-import type { FormaPin, SceneOptions } from '@kern/marker'
+import type { FormaPin, SceneOptions } from '@kern/runtime'
 
 export const course = {
-    schema:1, game:'markerRound', kern:'0.39.1' as '0.39.1'|'0.21.0',
+    schema:1, game:'markerRound', kern:'0.50.0' as '0.50.0'|'0.39.1'|'0.21.0',
     pin:{
         world:{id:'switchback',revision:0},
         manifestHash:'75ed559f122c741f621daf4b78a72af01a2671946649a9e3a389bc5873830f74',
@@ -29,7 +29,7 @@ export function validDefinition(value:unknown):value is Definition {
     const seconds = (value as Definition)?.seconds
     const candidate=value as Definition
     const kern=candidate?.kern
-    if(kern!=='0.39.1'&&kern!=='0.21.0')return false
+    if(kern!==course.kern&&kern!=='0.39.1'&&kern!=='0.21.0')return false
     if(isWorld(candidate)){
         const {layout,pin}=candidate
         const hash=(s:unknown)=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s)

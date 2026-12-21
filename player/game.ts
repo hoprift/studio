@@ -1,6 +1,6 @@
 import {directionInput,bindHud} from '../vendor/hoprift-controls/controls.js'
-import {init} from '@kern/marker'
-import wasm from '@kern/marker/wasm?url'
+import {init} from '@kern/runtime'
+import wasm from '@kern/runtime/wasm?url'
 import {createCreatorGame} from '../vendor/hoprift-sdk/game.ts'
 import {rules,type Definition} from './definition'
 
@@ -15,8 +15,11 @@ export async function mount(id:string,def:Definition,signal:AbortSignal,
     const result=sdk.saveSlot!({key:'score',version:1,defaults:0})
     // Archived rounds keep their original runtime and replay semantics.
     const legacy=def.kern==='0.21.0'
-    const binary=legacy?(await import('@kern/legacy-marker/wasm?url')).default:wasm
-    const boot=legacy?(await import('@kern/legacy-marker')).init:init
+    const marker039=def.kern==='0.39.1'
+    const binary=legacy?(await import('@kern/legacy-marker/wasm?url')).default:
+        marker039?(await import('@kern/marker/wasm?url')).default:wasm
+    const boot=legacy?(await import('@kern/legacy-marker')).init:
+        marker039?(await import('@kern/marker')).init:init
     const bytes=await fetch(binary,{signal,credentials:'omit'})
     if (!bytes.ok) throw Error('Kern unavailable')
     const kern=await boot(await bytes.arrayBuffer())

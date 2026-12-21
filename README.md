@@ -56,13 +56,15 @@ Run `npm run test:gallery` for local copies and shared links. Set `STUDIO_INTEGR
 
 **Marea · Lantern Run** is in development. This preview requires a Studio checkout with `scripts/island-plugin.ts` and a neighboring [Forma](https://github.com/hoprift/forma) checkout with `tools/studio-local.ts`. Install Forma's dependencies in `../agent-threejs-os`. In local Studio, enter **Build an island with a village and a harbor**. Try **Add four lanterns at the pier** and use **History** to revisit the original six lights. The local Forma service stores world revisions under `~/.hoprift-studio/forma` by default. Set `STUDIO_FORMA_DATA` before starting Studio to choose another directory.
 
-[The player definition](player/definition.ts) pins new Switchback rounds to Kern 0.39.1 (`@kern/marker`). Archived 0.21.0 rounds use `@kern/legacy-marker`. Kern validates the package and runs `markerRound` at 60 Hz. The preview uses the in-memory Game SDK store.
+[The player definition](player/definition.ts) pins new Switchback rounds to Kern 0.50.0 (`@kern/runtime`). Archived 0.39.1 and 0.21.0 rounds use `@kern/marker` and `@kern/legacy-marker` respectively. Kern validates the package and runs `markerRound` at 60 Hz. The preview uses the in-memory Game SDK store.
+
+Run `npm run balance -- arena.json --target=0.75` to compare a proposed arena adjustment against independent bot runs. The command prints the proposal without changing the input file.
 
 The player and 2D preview share the Game SDK 1.9 direction controls. The player also uses its HUD bindings. Run `node ../hoprift-sdk/export.mjs . studio-controls` from Studio to refresh these controls independently of the Creator SDK 1.6.0 required by the worker.
 
 For a two-player round on the same development machine, see [local rooms](docs/player-mode.md). Run `npm run test:rooms` to exercise the room in two isolated browser contexts. Run `npm run balance -- arena.json` to compare nine seeded runs of a Kern arena definition across three strategies. Omit the file to check the example. This command reads JSON only and prints the playability report, scores and win rate.
 
-The Sandbox worker and its preview bundle `@kern/runtime` 0.42.0 from this checkout. After installing dependencies, run `node tests/generation.test.ts` to check the packaged WASM, generated arena, movement, restart, save and restore, bot win and replay. Rebuild the Sandbox worker and restart its preview after upgrading the package. This runtime pin is independent of the account API's marker rounds.
+The Sandbox worker and its preview bundle `@kern/runtime` 0.50.0 from this checkout. After installing dependencies, run `node tests/generation.test.ts` to check the packaged WASM, generated arena, movement, restart, save and restore, bot win and replay. Rebuild the Sandbox worker and restart its preview after upgrading the package. This runtime pin is independent of the account API's marker rounds.
 
 ## Create and change worlds by prompt
 

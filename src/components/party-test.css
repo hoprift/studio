@@ -1,0 +1,11 @@
+.party-test{position:fixed;right:14px;bottom:14px;z-index:90;text-align:right}
+.party-test button{padding:9px 14px;border:0;border-radius:20px;margin:4px;background:#a0f1d3;color:#132526;cursor:pointer;font:600 14px system-ui}
+.party-test button:disabled{opacity:.5;cursor:default}
+.party-test>div{border-radius:16px;background:#181922;color:#fff;padding:18px;text-align:center;max-width:min(880px,90vw);max-height:80vh;overflow:auto;box-shadow:0 12px 40px #0005}
+.party-test iframe{border:0;width:min(760px,78vw);aspect-ratio:1.45}
+.party-test iframe.party-social{width:min(420px,76vw);height:48vh;display:block;margin:auto}
+.party-test .seats{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.party-test strong{padding:18px;border-radius:12px;background:#313649}
+.party-test small{display:block;color:#a0f1d3}
+
+.party-test .seats svg{display:block;margin:0 auto 8px}

@@ -168,7 +168,7 @@ export function Workspace({store,project:p,tab,thread,onChat,onCreated,onChange,
                             <div className="reply"><img src="/icon.svg" width="30" height="30" alt="Studio"/>
                                 <div><span>{reply}</span>
                                     <footer className="turn-actions">
-                                        <span>{mode==='ask'?'Ask':'Build'} · {model==='codex'?'Codex':tokens===undefined?'Usage unavailable':tokens+' tokens'}</span>
+                                        <span>{mode==='ask'?'Ask':'Build'} · {tokens!==undefined?tokens+' tokens':model==='codex'?'Codex':'Usage unavailable'}</span>
                                         <button disabled={generating} onClick={()=>setDraft({text:prompt,images:images ?? [],mode,model})}>Edit</button>
                                         <button disabled={generating} title="Run this prompt against the current version" onClick={()=>send(prompt,images,theme,{mode,model})}>Regenerate</button>
                                     </footer>

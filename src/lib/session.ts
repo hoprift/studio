@@ -1,7 +1,7 @@
 import type { Profile } from './model'
 import { parseProjects } from './model'
 
-export const platform = import.meta.env.DEV ? 'http://127.0.0.1:5189' : 'https://hoprift.ahsmus.com'
+export const platform = import.meta.env.DEV ? 'http://127.0.0.1:5189' : location.hostname==='studio.hoprift.com'?'https://hoprift.com':'https://hoprift.ahsmus.com'
 
 type Action='gallery'|'visibility'|'list'|'get'|'create'|'update'|'duplicate'|'delete'|'versions'|'restore'|'island'
 type ResponseData={games?:unknown,projects?:unknown,project?:unknown,versions?:unknown,ok?:boolean,files?:Record<string,string>}

@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "headers": [
     { "source": "/(.*)", "headers": [
-      { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src https://hoprift.ahsmus.com https://preview.hoprift.ahsmus.com; frame-ancestors 'none'" },
+      { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'; connect-src 'self' wss://studio.hoprift.com; frame-src https://hoprift.com https://preview.hoprift.com https://hoprift.ahsmus.com https://preview.hoprift.ahsmus.com; frame-ancestors 'none'" },
       { "key": "X-Content-Type-Options", "value": "nosniff" }
     ] }
   ],

@@ -17,7 +17,8 @@ import { Composer } from './components/Composer'
 import { Workspace, type Tab } from './components/Workspace'
 import { applyPrompt } from './lib/prompt'
 import { Store, copyTitle } from './lib/store'
-import {generate} from './lib/codex'
+import {codexHost,generate} from './lib/codex'
+import {PartyTest} from './components/PartyTest'
 import { ContextMenu, ChatIcon, chatName, type Popup } from './components/ContextMenu'
 import type { ChatOptions, Thread } from './lib/model'
 
@@ -289,6 +290,7 @@ export function Studio({user}:{user:Profile}) {
     return <>
         {deletion && <DeleteDialog kind={deletion.kind} detail={deletion.kind==='project'?' and all its chats and history':undefined} name={deletion.name} onCancel={()=>setDeletion(undefined)}
             onConfirm={()=>{setDeletion(undefined); deletion.run()}}/>}
+        {codexHost&&store.remote&&<PartyTest key={current?.id} project={current}/>}
         <Header account={user} runs={runs}>
             {current && <div className="project-title">
                 <GameIcon {...current}/>

@@ -1,4 +1,10 @@
 .composer .prompt { gap:6px }
+.codex-account { margin:auto; padding:24px; width:min(400px,90vw); border-radius:20px; border:2px solid var(--line); background:var(--surface); color:var(--ink) }
+.codex-account::backdrop { background:#15132799 }
+.codex-account p { margin:14px 0; line-height:1.5 }
+.codex-account button,.codex-account a { display:inline-block; padding:10px 14px; background:var(--yellow); color:var(--ink); font-weight:700; border-radius:14px; margin-right:6px }
+.codex-account button:last-of-type { background:var(--field) }
+.codex-account strong { display:block; font-size:22px; margin:12px 0 }
 .composer .prompt [role=alert] { width:100%; padding:8px 12px }
 
 .composer .composer-model { flex:0 1 auto; max-width:180px }

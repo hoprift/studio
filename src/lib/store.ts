@@ -41,7 +41,7 @@ export class Store {
         return versions.map(({project,version,saved})=>{
             const config=remoteProject(project,p.id)
             if (config.playerMode!==p.playerMode || version!==config.version || !Number.isFinite(saved)) throw Error('Invalid version')
-            return {number:version,saved,config,label:'Saved project'}
+            return {number:version,saved,config:{...config,codexSource:config.codexSource},label:'Saved project'}
         })
     }
     async save(action:'create'|'update'|'duplicate'|'restore'|'delete',p:Project,version?:number,forma?:'marea'|boolean|{prompt:string}) {
@@ -56,7 +56,7 @@ export class Store {
             const rest=all.filter(item=>item.id!==id)
             if (action==='duplicate') {
                 const {title,playerMode,mode,difficulty,theme,definition}=project
-                const copy={id:newId,title:copyTitle(title,all),...projectPlayers(playerMode),mode,difficulty,theme,definition,
+                const copy={id:newId,title:copyTitle(title,all),...projectPlayers(playerMode),mode,difficulty,theme,definition,codexSource:project.codexSource,
                     updated:Date.now(),runs:0,best:0,chat:[]}
                 if(isWorld(definition)) copy.definition={...await makeWorld(newId,definition.layout),seconds:definition.seconds}
                 if(isIsland(definition)) copy.definition={...await makeIsland(newId,definition.extra),seconds:definition.seconds}

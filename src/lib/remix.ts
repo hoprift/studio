@@ -3,7 +3,7 @@ import { parseProjects, type GameConfig } from './model'
 
 // Only portable game settings travel in a link. Forma packages belong to their project.
 export function remixLink(game:GameConfig) {
-    if (packaged(game.definition)) return
+    if (game.codexSource || packaged(game.definition)) return
     const {title,playerMode,theme,mode,difficulty,definition} = game
     const url = new URL('/games', location.origin)
     if (import.meta.env.DEV && sessionStorage.getItem('studio.offline')==='1') url.search='local'

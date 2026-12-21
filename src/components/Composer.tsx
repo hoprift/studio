@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import type { GameConfig } from '../lib/model'
 import './composer.css'
 import {Dropdown} from '@hoprift/components/studio'
+import {useCodex} from './useCodex'
+import {codexHost} from '../lib/codex'
 
 type Reference = { src:string, rgb:number[], screenshot?:boolean }
 async function resize(file:File|string):Promise<Reference> {
@@ -46,13 +48,14 @@ type Props = {
 
 export function Composer({initialText='',compact=false,onSend,generating,onStop,draft}:Props) {
     const [mode,setMode]=useState<ComposerOptions['mode']>('build')
-    const [model,setModel]=useState('')
+    const ai=useCodex()
+    const model=ai.model
     const input=useRef<HTMLTextAreaElement>(null)
     const [text,setText] = useState(()=>initialText.slice(0,2000))
     const [refs,setRefs] = useState<Reference[]>([])
     const [loading,setLoading] = useState(false)
     const [sending,setSending] = useState(false)
-    const busy = loading || sending || generating
+    const busy = loading || sending || generating || ai.pending
     const [error,setError] = useState('')
     const picker = useRef<HTMLInputElement>(null)
     const sequence=useRef(0)
@@ -75,7 +78,7 @@ export function Composer({initialText='',compact=false,onSend,generating,onStop,
         else {
             setText(draft.text ?? '')
             setMode(draft.mode ?? 'build')
-            setModel('')
+            if(draft.model==='codex'&&ai.connected)ai.select('codex')
             setRefs([])
             void add(draft.images ?? [],true)
         }
@@ -136,8 +139,10 @@ export function Composer({initialText='',compact=false,onSend,generating,onStop,
                 options={[{value:'build',label:'Build'},{value:'ask',label:'Ask'}]}
                 onChange={value=>setMode(value==='ask'?'ask':'build')}/>}
             <Dropdown className="composer-model" label="Model" value={model} disabled={busy}
-                title={model || (models.length?'Select model':'No AI models configured. Studio uses built-in rules.')}
-                onChange={setModel} options={[{value:'',label:'Local · 0 tokens'},
+                title={model || (codexHost||models.length?'Select model':'No AI models configured. Studio uses built-in rules.')}
+                onChange={ai.select} options={[{value:'',label:'Local · 0 tokens'},
+                    ...(ai.connected?[{value:'codex',label:'Codex'}]:[]),
+                    ...(codexHost?[{value:'account',label:ai.connected?'Disconnect Codex':'Connect Codex'}]:[]),
                     ...models.map(id=>({value:id,label:id+' · Requires Sandbox',disabled:true}))]}/>
             {generating && onStop ? <button key="stop" className="prompt-action stop-generation" type="button" title="Stop generation" aria-label="Stop generation" onClick={e=>{e.preventDefault(); onStop()}}>
                 <span aria-hidden="true">■</span>{!compact && 'Stop'}
@@ -145,5 +150,6 @@ export function Composer({initialText='',compact=false,onSend,generating,onStop,
                 {!compact && 'Create game '}<span aria-hidden="true">↑</span>
             </button>}
         </div>
+        {ai.dialog}
     </form>
 }

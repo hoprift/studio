@@ -3,6 +3,7 @@ import type {GameConfig} from './model'
 
 export function versionChanges(before:GameConfig,after:GameConfig) {
     const changes:string[]=[]
+    if(before.codexSource!==after.codexSource)changes.push('Game script changed')
     function compare(name:string,from:string|number,to:string|number) {
         if(from!==to) changes.push(`${name}: ${from} → ${to}`)
     }

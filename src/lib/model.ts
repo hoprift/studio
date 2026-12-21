@@ -7,6 +7,7 @@ export function projectPlayers(playerMode:PlayerMode='singleplayer') {
 }
 
 export type GameConfig = {
+    codexSource?:string
     maxPlayers?:1
     playerMode?:PlayerMode
     definition?:Definition
@@ -36,9 +37,9 @@ export type Profile = {code:string, name:string, credits:number, plan:string, st
 export const versionLimit = 20
 
 // Keep snapshots small even when a caller passes a whole Project as a config.
-function snapshot({title,mode,difficulty,theme,definition,playerMode}:GameConfig):GameConfig {
+function snapshot({title,mode,difficulty,theme,definition,playerMode,codexSource}:GameConfig):GameConfig {
     if (definition!==undefined && !validDefinition(definition)) throw Error('Invalid game definition')
-    return {...projectPlayers(playerMode),title,mode,difficulty,theme,...(definition && {definition})}
+    return {...projectPlayers(playerMode),title,mode,difficulty,theme,codexSource,...(definition && {definition})}
 }
 
 export function versionsOf(project:Project):Version[] {
@@ -50,7 +51,7 @@ export function versionsOf(project:Project):Version[] {
 export function revise(project:Project, config:GameConfig, label:string):Project {
     const next = snapshot({...config,playerMode:project.playerMode})
     if (!!next.definition!==!!project.definition) throw Error('Cannot change game type')
-    if (next.title === project.title && next.mode === project.mode &&
+    if (next.codexSource===project.codexSource && next.title === project.title && next.mode === project.mode &&
         next.difficulty === project.difficulty && next.theme === project.theme && next.definition?.seconds===project.definition?.seconds && next.definition?.pin.manifestHash===project.definition?.pin.manifestHash) return project
     const history = versionsOf(project)
     const updated = Date.now()
@@ -63,6 +64,7 @@ export function readProjects(key:string):Project[] {
 }
 
 function validConfig(config:GameConfig) {
+    if(config?.codexSource!==undefined && (config.definition || typeof config.codexSource!=='string' || !config.codexSource.length || config.codexSource.length>48000))return false
     return config && (config.playerMode===undefined || config.playerMode==='singleplayer' || config.playerMode==='multiplayer') && (config.definition===undefined || validDefinition(config.definition)) && typeof config.title === 'string' && ['collect','dodge'].includes(config.mode) &&
         ['Easy','Normal','Hard'].includes(config.difficulty) && ['Sunset','Ocean','Forest'].includes(config.theme)
 }

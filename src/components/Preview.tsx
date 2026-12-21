@@ -2,6 +2,7 @@ import {isIsland,isWorld} from '../../player/definition'
 import { useEffect, useRef, useState } from 'react'
 import { Player, type Capture } from './Player'
 import { Game } from './Game'
+import { CodexPlayer } from './CodexPlayer'
 import type { Project } from '../lib/model'
 import './preview.css'
 
@@ -98,7 +99,7 @@ export function Preview({account, project, onChange,onRender,onScreenshot,onFix}
         <div className="preview-toolbar">
             <h2>Live preview</h2>
             <div className="preview-controls">
-                {onScreenshot && <Control label="Attach screenshot to chat" icon="capture" onClick={screenshot}/>}
+                {onScreenshot && !project.codexSource && <Control label="Attach screenshot to chat" icon="capture" onClick={screenshot}/>}
                 <Control label="Restart preview" icon="restart" onClick={() => setRound(n => n+1)}/>
                 <Control label={fullscreen || expanded ? 'Exit fullscreen' : 'Enter fullscreen'}
                     icon={fullscreen || expanded ? 'shrink' : 'expand'} onClick={toggleFullscreen}/>
@@ -107,7 +108,8 @@ export function Preview({account, project, onChange,onRender,onScreenshot,onFix}
         {captureError && <p className="capture-error" role="alert">Couldn’t capture this frame. Wait for the preview or restart it.</p>}
         <div className="preview-viewport">
             <div className="preview-screen">
-                {project.definition ? <Player capture={capture} onFix={onFix && (message=>{returnToChat();onFix(message)})}
+                {project.codexSource ? <CodexPlayer key={round+'-'+project.codexSource} source={project.codexSource} mode={project.playerMode} onRender={onRender}/> :
+                project.definition ? <Player capture={capture} onFix={onFix && (message=>{returnToChat();onFix(message)})}
                     onRender={onRender} key={project.id+round+'-'+project.definition.seconds+project.definition.pin.manifestHash} account={account} id={project.id} definition={project.definition}
                     onStart={() => onChange({...project,runs:project.runs+1})}
                     onFinish={score => onChange({...project,best:Math.max(project.best,score)})}/> :

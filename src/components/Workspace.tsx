@@ -37,7 +37,7 @@ export function Workspace({store,project:p,tab,thread,onChat,onCreated,onChange,
     const active = p.threads?.find(t=>t.id===thread)
     const chat = thread==='new' ? [] : active?.turns ?? p.chat ?? []
     const log = useRef<HTMLDivElement>(null)
-    const renderKey = p.definition ? JSON.stringify([p.definition.pin.manifestHash,p.definition.seconds])
+    const renderKey = p.codexSource ? 'codex-'+(p.version??p.updated) : p.definition ? JSON.stringify([p.definition.pin.manifestHash,p.definition.seconds])
         : JSON.stringify([p.theme,p.mode,p.difficulty,p.title])
     const [frame,setFrame]=useState<{key:string,url:string}>()
     const render=frame?.key===renderKey?frame.url:undefined
@@ -99,7 +99,14 @@ export function Workspace({store,project:p,tab,thread,onChat,onCreated,onChange,
         const {config,turn} = applyPrompt(prompt,p,theme,context)
         const island=isIsland(p.definition)
         let lighting:{extra?:boolean,prompt:string}|undefined
-        if (generation.mode==='ask') {
+        const ai=generation.model==='codex'
+        if(p.codexSource&&!ai){
+            setDraft({text:prompt,images,mode:generation.mode})
+            return false
+        }
+        if(ai){
+            turn.reply=''
+        } else if (generation.mode==='ask') {
             turn.reply=answer(prompt,p,context)
         } else if (p.definition) {
             const seconds=Number(prompt.match(/\b(60|90)\b/)?.[1] ?? p.definition.seconds)
@@ -115,8 +122,10 @@ export function Workspace({store,project:p,tab,thread,onChat,onCreated,onChange,
                 turn.reply=(lighting?'Harbour updated':'No change')+' · '+(extra?'Four extra lanterns on the pier.':'Original six lanterns.')
             }
         }
-        const next = generation.mode==='ask' ? p : revise(p,config,prompt)
-        const turns = [...chat,{...turn,...generation,images,theme,tokens:0}]
+        const next = ai||generation.mode==='ask' ? p : revise(p,config,prompt)
+        const entry={...turn,...generation,images,theme,tokens:ai?undefined:0}
+        if(ai)generation.edit={turn:entry,history:chat}
+        const turns = [...chat,entry]
         if(thread==='new') {
             const fresh={id:crypto.randomUUID(),name:'New conversation',turns}
             const saved=await onChange({...next,threads:[fresh,...p.threads ?? []]},undefined,lighting,generation)
@@ -128,7 +137,7 @@ export function Workspace({store,project:p,tab,thread,onChat,onCreated,onChange,
         }
         return onChange(active ? {...next,threads:p.threads?.map(t=>t===active ? {...t,turns} : t)} : {...next,chat:turns},undefined,lighting,generation)
     }
-    const suggestions = p.definition ? [
+    const suggestions = p.codexSource ? [] : p.definition ? [
         ...(isIsland(p.definition)?[p.definition.extra?'Remove lanterns':'Add four lanterns at the pier']:[]),
         ...(isWorld(p.definition)?['Two gates are enough to win']:[]),
     ] : [
@@ -159,7 +168,7 @@ export function Workspace({store,project:p,tab,thread,onChat,onCreated,onChange,
                             <div className="reply"><img src="/icon.svg" width="30" height="30" alt="Studio"/>
                                 <div><span>{reply}</span>
                                     <footer className="turn-actions">
-                                        <span>{mode==='ask'?'Ask':'Build'} · {tokens===undefined?'Usage unavailable':tokens+' tokens'}</span>
+                                        <span>{mode==='ask'?'Ask':'Build'} · {model==='codex'?'Codex':tokens===undefined?'Usage unavailable':tokens+' tokens'}</span>
                                         <button disabled={generating} onClick={()=>setDraft({text:prompt,images:images ?? [],mode,model})}>Edit</button>
                                         <button disabled={generating} title="Run this prompt against the current version" onClick={()=>send(prompt,images,theme,{mode,model})}>Regenerate</button>
                                     </footer>
@@ -178,6 +187,7 @@ export function Workspace({store,project:p,tab,thread,onChat,onCreated,onChange,
                     {suggestions.length>0 && <div className="suggestions">
                         {suggestions.map(text => <button disabled={generating} key={text} onClick={() => send(text)}>{text}</button>)}
                     </div>}
+                    {p.codexSource&&attempt&&!attempt.model&&<p role="alert">Select Codex in the model menu to continue this game.</p>}
                     <Composer key={thread} compact onSend={send} generating={generating} onStop={onStop} draft={draft}/>
                 </div>
             </div>

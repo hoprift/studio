@@ -17,6 +17,7 @@ import { Composer } from './components/Composer'
 import { Workspace, type Tab } from './components/Workspace'
 import { applyPrompt } from './lib/prompt'
 import { Store, copyTitle } from './lib/store'
+import {generate} from './lib/codex'
 import { ContextMenu, ChatIcon, chatName, type Popup } from './components/ContextMenu'
 import type { ChatOptions, Thread } from './lib/model'
 
@@ -82,7 +83,7 @@ export function Studio({user}:{user:Profile}) {
         setBusy(true)
         setError('')
         const controller=new AbortController()
-        let activity:Activity={started:Date.now(),steps:[],tokens:0}
+        let activity:Activity={started:Date.now(),steps:[],tokens:generation?.model?undefined:0}
         function report(change:Partial<Activity>,owner=project) {
             if(!generation || !live.current) return
             activity={...activity,...change}
@@ -102,7 +103,7 @@ export function Studio({user}:{user:Profile}) {
                 stop.current=controller
                 setCanStop(true)
                 step(generation.mode==='ask'?'Read project details':'Interpret prompt')
-                if(generation.model) throw Error('This model requires a Sandbox connection.')
+                if(generation.model && generation.model!=='codex') throw Error('This model requires a Sandbox connection.')
                 // Allow the browser to paint the pending request before starting work.
                 await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())))
                 controller.signal.throwIfAborted()
@@ -131,12 +132,17 @@ export function Studio({user}:{user:Profile}) {
     }
     function create(config:GameConfig & {playerMode:PlayerMode}, chat:Project['chat'] = []) {
         const {title,playerMode,theme,mode,difficulty,definition} = config
-        const project = {title,playerMode,theme,mode,difficulty,definition,chat,id:crypto.randomUUID(),updated:Date.now(),runs:0,best:0}
+        let project:Project = {title,playerMode,theme,mode,difficulty,definition,chat,id:crypto.randomUUID(),updated:Date.now(),runs:0,best:0}
         retryCreate.current=()=>create(config,chat)
         return write(async(step,commit)=>{
             const prompt=chat[0]?.prompt
-            const island=(store.remote || (import.meta.env.DEV && user.code==='offline')) && !!prompt && islandPrompt(prompt)
-            const world=!island && (store.remote || (import.meta.env.DEV && user.code==='offline')) && !!prompt && worldPrompt(prompt)
+            const ai=chat[0]?.model==='codex'
+            if(ai){
+                project.title=Array.from(prompt!.trim().split('\n')[0]).slice(0,46).join('')
+                project=await generate(project,chat[0],[],'',step,stop.current!.signal)
+            }
+            const island=!ai && (store.remote || (import.meta.env.DEV && user.code==='offline')) && !!prompt && islandPrompt(prompt)
+            const world=!ai && !island && (store.remote || (import.meta.env.DEV && user.code==='offline')) && !!prompt && worldPrompt(prompt)
             if(world){
                 if(!store.remote){
                     step('Build Forma world')
@@ -183,7 +189,7 @@ export function Studio({user}:{user:Profile}) {
             const historic=store.remote && version && version.number!==project.version
             if(historic && (isIsland(source.definition)||isWorld(source.definition))) throw Error('Restore this course before duplicating it.')
             const {title,playerMode,theme,mode,difficulty,definition}=source
-            let copy=historic ? await store.save('create',{id:crypto.randomUUID(),title:copyTitle(title,projects!),playerMode,theme,mode,difficulty,definition,runs:0,best:0,updated:Date.now(),chat:[]})
+            let copy=historic ? await store.save('create',{id:crypto.randomUUID(),title:copyTitle(title,projects!),playerMode,theme,mode,difficulty,definition,codexSource:source.codexSource,runs:0,best:0,updated:Date.now(),chat:[]})
                 : await store.save('duplicate',source)
             if(store.remote) {
                 const title=copyTitle(source.title,projects!)
@@ -207,6 +213,11 @@ export function Studio({user}:{user:Profile}) {
     const selected = thread==='new' ? thread : threads.find(t=>t.id===thread)?.id ?? threads[0]?.id ?? 'new'
     function update(next:Project,restore?:number,lighting?:{extra?:boolean,prompt:string},generation?:Generation) {
         return write(async(step,commit)=>{
+            if(generation?.edit){
+                const {turn,history}=generation.edit
+                const built=await generate(next,turn,history,contextFor(store,next),step,stop.current!.signal)
+                next=turn.mode==='ask'?next:revise(next,built,turn.prompt)
+            }
             if(!store.remote && lighting) step('Update Forma scene')
             if(!store.remote&&lighting&&isWorld(next.definition)){
                 const base=Math.max(next.worldHead??0,...versionsOf(next).map(v=>v.config.definition?.pin.world.revision??0))
@@ -369,7 +380,7 @@ export function Studio({user}:{user:Profile}) {
                     {job && !job.project && <BuildActivity activity={job.activity} onRetry={retryCreate.current}/>}
                     <Composer initialText={new URLSearchParams(location.search).get('prompt') ?? ''} generating={busy && !job?.project} onStop={canStop?()=>stop.current?.abort():undefined} onSend={(prompt,images,theme,options) => {
                         const {config,turn} = applyPrompt(prompt,undefined,theme,'',playerMode)
-                        return create({...config,playerMode},[{...turn,images,...options,theme,tokens:0}])
+                        return create({...config,playerMode},[{...turn,images,...options,theme,tokens:options.model?undefined:0}])
                     }}/>
                 </div>
                 <div className="row projects-heading">

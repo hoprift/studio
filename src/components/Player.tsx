@@ -4,7 +4,7 @@ import {islandFiles} from '../lib/island'
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { validDefinition, type Definition } from '../../player/definition'
 
-const origin=import.meta.env.DEV ? (import.meta.env.LOCAL_PLAYER || 'http://localhost:5195') : 'https://preview.hoprift.ahsmus.com'
+const origin=import.meta.env.BUILD_PREVIEW_ORIGIN || (import.meta.env.DEV ? (import.meta.env.LOCAL_PLAYER || 'http://localhost:5195') : 'https://preview.hoprift.ahsmus.com')
 export type Capture=(done:(url?:string)=>void)=>void
 type Props={capture:RefObject<Capture|null>,onFix?:(message:string)=>void,onRender:(url:string)=>void,account?:string,id:string,definition:Definition,onStart:()=>void,onFinish:(score:number)=>void}
 

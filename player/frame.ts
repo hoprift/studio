@@ -1,6 +1,6 @@
 import { validDefinition,packaged } from './definition'
 
-const studio = import.meta.env.DEV ? (import.meta.env.LOCAL_STUDIO || 'http://127.0.0.1:5194') : 'https://studio.hoprift.ahsmus.com'
+const studio = import.meta.env.BUILD_STUDIO_ORIGIN || (import.meta.env.DEV ? (import.meta.env.LOCAL_STUDIO || 'http://127.0.0.1:5194') : 'https://studio.hoprift.ahsmus.com')
 const controller = new AbortController()
 function send(type:string,score?:number) {
     parent.postMessage(score===undefined ? {type} : {type,score},studio)
